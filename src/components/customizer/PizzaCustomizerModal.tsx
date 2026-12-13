@@ -230,7 +230,7 @@ export const PizzaCustomizerModal: React.FC = () => {
                       className="absolute inset-0 rounded-full pointer-events-none mix-blend-soft-light transition-colors duration-500"
                       style={{
                         backgroundColor: currentSauce?.color || "#E63946",
-                        opacity: cheese === "extra" || cheese === "double" ? 0.25 : 0.12,
+                        opacity: cheese === "extra" || cheese === "double_burst" ? 0.25 : 0.12,
                       }}
                     />
                     {/* Live Active Toppings Pill */}

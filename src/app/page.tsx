@@ -5,6 +5,7 @@ import { useStore } from "@/store/useStore";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/navigation/Footer";
 import { FlyingPizzaJourney } from "@/components/home/FlyingPizzaJourney";
+import { ExplodedCraftSection } from "@/components/home/ExplodedCraftSection";
 import { MorphingDishPreview } from "@/components/home/MorphingDishPreview";
 import { CategoryBar } from "@/components/home/CategoryBar";
 import { ProductCard } from "@/components/home/ProductCard";
@@ -66,6 +67,13 @@ export default function HomePage() {
           <div>
             {/* Continuous Scroll-Linked Flying Pizza Journey (Hero -> Story) */}
             <FlyingPizzaJourney
+              onOrderClick={() => {
+                document.getElementById("menu-section")?.scrollIntoView({ behavior: "smooth" });
+              }}
+            />
+
+            {/* Exploded-Layers Craft Architecture (Pizza / Burger) */}
+            <ExplodedCraftSection
               onOrderClick={() => {
                 document.getElementById("menu-section")?.scrollIntoView({ behavior: "smooth" });
               }}
