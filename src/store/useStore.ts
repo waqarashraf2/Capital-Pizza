@@ -1,0 +1,552 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import {
+  CartItem,
+  Order,
+  OrderStatus,
+  OrderType,
+  Product,
+  RawIngredient,
+  WhatsAppMessage,
+  DeliveryDetails,
+  PizzaCustomization,
+  ComboDeal,
+  SelectedComboSlot
+} from "@/types";
+import {
+  PRODUCTS,
+  INITIAL_INGREDIENTS,
+  INITIAL_ORDERS,
+  POPULAR_COUPONS,
+  RESTAURANT_INFO,
+  DELIVERY_AREAS
+} from "@/data/menu";
+import { apiClient } from "@/services/api";
+
+export type ViewMode = "storefront" | "tracking" | "admin";
+export type AdminTab = "overview" | "pos" | "kds" | "inventory" | "orders" | "notifications" | "api_docs";
+
+interface AdminUser {
+  name: string;
+  email: string;
+  role: "admin" | "manager" | "cashier";
+  outlet: string;
+}
+
+interface StoreState {
+  // Navigation
+  viewMode: ViewMode;
+  setViewMode: (mode: ViewMode) => void;
+
+  // Admin Authentication & Tabs
+  isAdminLoggedIn: boolean;
+  adminUser: AdminUser | null;
+  activeAdminTab: AdminTab;
+  setActiveAdminTab: (tab: AdminTab) => void;
+  adminLogin: (email: string, pass: string) => { success: boolean; message: string };
+  adminLogout: () => void;
+  isAdminLoginModalOpen: boolean;
+  setIsAdminLoginModalOpen: (open: boolean) => void;
+
+  // Products & Real-Time Stock
+  products: Product[];
+  toggleProductStock: (productId: string) => void;
+  updateProductPrice: (productId: string, newPrice: number) => void;
+
+  // Inventory
+  ingredients: RawIngredient[];
+  toggleIngredientAvailability: (ingredientId: string) => void;
+  updateIngredientStock: (ingredientId: string, delta: number) => void;
+
+  // Cart & Ordering
+  orderType: OrderType;
+  setOrderType: (type: OrderType) => void;
+  cart: CartItem[];
+  addToCart: (
+    product: Product,
+    quantity?: number,
+    customization?: PizzaCustomization,
+    comboSelections?: SelectedComboSlot[]
+  ) => void;
+  removeFromCart: (cartItemId: string) => void;
+  updateCartQuantity: (cartItemId: string, quantity: number) => void;
+  clearCart: () => void;
+
+  // Coupon Engine
+  appliedCoupon: string | null;
+  couponDiscount: number;
+  applyCoupon: (code: string) => { success: boolean; message: string };
+  removeCoupon: () => void;
+
+  // Checkout & Customer info
+  deliveryDetails: DeliveryDetails;
+  setDeliveryDetails: (details: Partial<DeliveryDetails>) => void;
+
+  // Active Customizer & Deals Modals
+  customizerProduct: Product | null;
+  isCustomizerOpen: boolean;
+  openCustomizer: (product: Product) => void;
+  closeCustomizer: () => void;
+
+  activeCombo: ComboDeal | null;
+  isComboOpen: boolean;
+  openComboBuilder: (combo: ComboDeal) => void;
+  closeComboBuilder: () => void;
+
+  // Cart Drawer & Checkout Modals
+  isCartDrawerOpen: boolean;
+  setIsCartDrawerOpen: (open: boolean) => void;
+
+  isCheckoutModalOpen: boolean;
+  setIsCheckoutModalOpen: (open: boolean) => void;
+
+  // Orders & Tracking
+  orders: Order[];
+  activeTrackingOrderId: string | null;
+  setActiveTrackingOrderId: (orderId: string | null) => void;
+  createOrder: (paymentMethod: "cod" | "card") => Order;
+  updateOrderStatus: (orderId: string, status: OrderStatus) => void;
+
+  // Thermal Receipt Modal
+  selectedReceiptOrder: Order | null;
+  isReceiptModalOpen: boolean;
+  openReceiptModal: (order: Order) => void;
+  closeReceiptModal: () => void;
+
+  // WhatsApp Simulator
+  isWhatsAppOpen: boolean;
+  setIsWhatsAppOpen: (open: boolean) => void;
+  whatsAppMessages: WhatsAppMessage[];
+  addWhatsAppMessage: (text: string, sender?: "bot" | "user" | "rider", orderId?: string) => void;
+
+  // KDS Settings
+  soundAlertsEnabled: boolean;
+  toggleSoundAlerts: () => void;
+
+  // Subtotal & Total computations
+  getCartSubtotal: () => number;
+  getCartTax: () => number;
+  getDeliveryFee: () => number;
+  getCartTotal: () => number;
+  getCartItemCount: () => number;
+}
+
+export const useStore = create<StoreState>()(
+  persist(
+    (set, get) => ({
+      // Initial View Mode (Default Customer Storefront)
+      viewMode: "storefront",
+      setViewMode: (mode) => set({ viewMode: mode }),
+
+      // Admin State
+      isAdminLoggedIn: false,
+      adminUser: null,
+      activeAdminTab: "overview",
+      setActiveAdminTab: (tab) => set({ activeAdminTab: tab }),
+      isAdminLoginModalOpen: false,
+      setIsAdminLoginModalOpen: (open) => set({ isAdminLoginModalOpen: open }),
+
+      adminLogin: (email, pass) => {
+        if (
+          (email.trim().toLowerCase() === "admin@capitalpizza.pk" || email.trim().toLowerCase() === "admin@capitalpizza.com") &&
+          pass === "password123"
+        ) {
+          const user: AdminUser = {
+            name: "Admin Manager",
+            email: "admin@capitalpizza.pk",
+            role: "admin",
+            outlet: "Main Adda Naya Lahore Outlet (Jhang Road)",
+          };
+          set({
+            isAdminLoggedIn: true,
+            adminUser: user,
+            viewMode: "admin",
+            isAdminLoginModalOpen: false,
+          });
+          return { success: true, message: "Welcome to Capital Pizza Admin Portal!" };
+        }
+        return { success: false, message: "Invalid email or password. Use admin@capitalpizza.pk / password123" };
+      },
+
+      adminLogout: () => {
+        set({
+          isAdminLoggedIn: false,
+          adminUser: null,
+          viewMode: "storefront",
+        });
+      },
+
+      // Products & Stock
+      products: PRODUCTS,
+      toggleProductStock: (productId) => {
+        set((state) => ({
+          products: state.products.map((p) =>
+            p.id === productId ? { ...p, inStock: !p.inStock } : p
+          ),
+        }));
+        // Sync with Laravel backend
+        apiClient.toggleStock("product", productId);
+      },
+      updateProductPrice: (productId, newPrice) => {
+        set((state) => ({
+          products: state.products.map((p) =>
+            p.id === productId ? { ...p, basePrice: newPrice } : p
+          ),
+        }));
+      },
+
+      // Ingredients
+      ingredients: INITIAL_INGREDIENTS,
+      toggleIngredientAvailability: (ingredientId) => {
+        set((state) => ({
+          ingredients: state.ingredients.map((ing) =>
+            ing.id === ingredientId ? { ...ing, isAvailable: !ing.isAvailable } : ing
+          ),
+        }));
+      },
+      updateIngredientStock: (ingredientId, delta) => {
+        set((state) => ({
+          ingredients: state.ingredients.map((ing) => {
+            if (ing.id === ingredientId) {
+              const newStock = Math.max(0, ing.currentStock + delta);
+              return {
+                ...ing,
+                currentStock: newStock,
+                isAvailable: newStock > 0,
+              };
+            }
+            return ing;
+          }),
+        }));
+      },
+
+      // Order Type & Cart
+      orderType: "delivery",
+      setOrderType: (type) => set({ orderType: type }),
+
+      cart: [],
+      addToCart: (product, quantity = 1, customization, comboSelections) => {
+        const unitPrice = customization
+          ? customization.calculatedPrice
+          : product.basePrice;
+        const cartItemId = `${product.id}-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`;
+
+        const newItem: CartItem = {
+          cartItemId,
+          productId: product.id,
+          product,
+          quantity,
+          customization,
+          comboSelections,
+          unitPrice,
+          totalPrice: unitPrice * quantity,
+        };
+
+        set((state) => ({
+          cart: [...state.cart, newItem],
+          isCartDrawerOpen: true,
+        }));
+      },
+
+      removeFromCart: (cartItemId) => {
+        set((state) => ({
+          cart: state.cart.filter((item) => item.cartItemId !== cartItemId),
+        }));
+      },
+
+      updateCartQuantity: (cartItemId, quantity) => {
+        if (quantity <= 0) {
+          get().removeFromCart(cartItemId);
+          return;
+        }
+        set((state) => ({
+          cart: state.cart.map((item) =>
+            item.cartItemId === cartItemId
+              ? {
+                  ...item,
+                  quantity,
+                  totalPrice: item.unitPrice * quantity,
+                }
+              : item
+          ),
+        }));
+      },
+
+      clearCart: () => set({ cart: [], appliedCoupon: null, couponDiscount: 0 }),
+
+      // Coupons
+      appliedCoupon: null,
+      couponDiscount: 0,
+      applyCoupon: (code) => {
+        const coupon = POPULAR_COUPONS[code.toUpperCase()];
+        const subtotal = get().getCartSubtotal();
+
+        if (!coupon) {
+          return { success: false, message: "Invalid promo coupon code." };
+        }
+
+        if (subtotal < coupon.minOrder) {
+          return {
+            success: false,
+            message: `Minimum order of Rs. ${coupon.minOrder} required for code ${code.toUpperCase()}.`,
+          };
+        }
+
+        let discount = 0;
+        if (coupon.type === "percent") {
+          discount = Math.round((subtotal * coupon.value) / 100);
+        } else if (coupon.type === "fixed") {
+          discount = coupon.value;
+        } else if (coupon.type === "free_delivery") {
+          discount = 100;
+        }
+
+        set({
+          appliedCoupon: code.toUpperCase(),
+          couponDiscount: discount,
+        });
+
+        return { success: true, message: `Coupon ${code.toUpperCase()} applied! Discount: Rs. ${discount}` };
+      },
+
+      removeCoupon: () => set({ appliedCoupon: null, couponDiscount: 0 }),
+
+      // Customer & Delivery Info
+      deliveryDetails: {
+        customerName: "Chaudhry Bilal Ahmad",
+        phone: "+92 300 8645123",
+        email: "bilal.ahmad@example.com",
+        address: "House 14, Gali No. 3, Near Jamia Masjid, Main Adda Naya Lahore",
+        area: "Main Adda Naya Lahore",
+        latitude: 31.2592,
+        longitude: 72.8845,
+        instructions: "Shop ke samnay wali gali mein red gate.",
+      },
+      setDeliveryDetails: (details) => {
+        set((state) => ({
+          deliveryDetails: { ...state.deliveryDetails, ...details },
+        }));
+      },
+
+      // Customizer Modal State
+      customizerProduct: null,
+      isCustomizerOpen: false,
+      openCustomizer: (product) => {
+        set({ customizerProduct: product, isCustomizerOpen: true });
+      },
+      closeCustomizer: () => {
+        set({ isCustomizerOpen: false, customizerProduct: null });
+      },
+
+      // Combo Builder Modal State
+      activeCombo: null,
+      isComboOpen: false,
+      openComboBuilder: (combo) => {
+        set({ activeCombo: combo, isComboOpen: true });
+      },
+      closeComboBuilder: () => {
+        set({ isComboOpen: false, activeCombo: null });
+      },
+
+      // Drawers
+      isCartDrawerOpen: false,
+      setIsCartDrawerOpen: (open) => set({ isCartDrawerOpen: open }),
+
+      isCheckoutModalOpen: false,
+      setIsCheckoutModalOpen: (open) => set({ isCheckoutModalOpen: open }),
+
+      // Orders
+      orders: INITIAL_ORDERS,
+      activeTrackingOrderId: "ord-cp-101",
+      setActiveTrackingOrderId: (orderId) => set({ activeTrackingOrderId: orderId }),
+
+      createOrder: (paymentMethod) => {
+        const subtotal = get().getCartSubtotal();
+        const tax = get().getCartTax();
+        const deliveryFee = get().getDeliveryFee();
+        const discount = get().couponDiscount;
+        const totalAmount = get().getCartTotal();
+        const orderNumber = `#CP-${Math.floor(1000 + Math.random() * 9000)}`;
+        const orderId = `ord-${Date.now()}`;
+
+        const newOrder: Order = {
+          id: orderId,
+          orderNumber,
+          orderType: get().orderType,
+          status: "received",
+          items: [...get().cart],
+          subtotal,
+          tax,
+          deliveryFee,
+          discount,
+          couponCode: get().appliedCoupon || undefined,
+          totalAmount,
+          paymentMethod,
+          isPaid: paymentMethod === "card",
+          deliveryDetails: { ...get().deliveryDetails },
+          createdAt: new Date().toISOString(),
+          estimatedDeliveryTime: "20-30 mins",
+          riderName: "Muhammad Rizwan",
+          riderPhone: "+92 302 7894561",
+          riderLocation: { lat: 31.2588, lng: 72.8840 },
+        };
+
+        set((state) => ({
+          orders: [newOrder, ...state.orders],
+          activeTrackingOrderId: orderId,
+          cart: [],
+          appliedCoupon: null,
+          couponDiscount: 0,
+          isCheckoutModalOpen: false,
+          isCartDrawerOpen: false,
+          viewMode: "tracking",
+        }));
+
+        const mapsLink = `https://www.google.com/maps/dir/?api=1&destination=${newOrder.deliveryDetails.latitude},${newOrder.deliveryDetails.longitude}`;
+
+        // Send automated WhatsApp confirmation message with rider GPS location
+        get().addWhatsAppMessage(
+          `🍕 *Capital Pizza (Naya Lahore / Gojra)*\nشکریہ *${newOrder.deliveryDetails.customerName}* صاحب!\nآپ کا آرڈر *${newOrder.orderNumber}* کل رقم *Rs. ${newOrder.totalAmount}* موصول ہو گیا ہے اور تندور میں لگ چکا ہے۔\n\n📍 *کسٹمر لوکیشن:* ${newOrder.deliveryDetails.address} (${newOrder.deliveryDetails.area})\n🗺️ *گوگل میپس پر دیکھیں:* ${mapsLink}\n🛵 *رائڈر:* Muhammad Rizwan (+92 302-7894561)`,
+          "bot",
+          orderId
+        );
+
+        // Sync with Laravel 11 Backend API
+        apiClient.createOrder({
+          order_type: newOrder.orderType,
+          payment_method: newOrder.paymentMethod,
+          customer: {
+            name: newOrder.deliveryDetails.customerName,
+            phone: newOrder.deliveryDetails.phone,
+            email: newOrder.deliveryDetails.email,
+            address: newOrder.deliveryDetails.address,
+            area: newOrder.deliveryDetails.area,
+          },
+          items: newOrder.items.map((it) => ({
+            product_id: it.productId,
+            quantity: it.quantity,
+            unit_price: it.unitPrice,
+            customization: it.customization,
+          })),
+        });
+
+        return newOrder;
+      },
+
+      updateOrderStatus: (orderId, status) => {
+        set((state) => ({
+          orders: state.orders.map((o) => (o.id === orderId ? { ...o, status } : o)),
+        }));
+
+        const targetOrder = get().orders.find((o) => o.id === orderId);
+        if (!targetOrder) return;
+
+        const mapsLink = `https://www.google.com/maps/dir/?api=1&destination=${targetOrder.deliveryDetails.latitude},${targetOrder.deliveryDetails.longitude}`;
+
+        // Automated WhatsApp updates based on status
+        if (status === "cooking") {
+          get().addWhatsAppMessage(
+            `🔥 *Capital Kitchen Update:*\nآرڈر *${targetOrder.orderNumber}* اس وقت 800°F تندور میں تازہ تیار ہو رہا ہے!`,
+            "bot",
+            orderId
+          );
+        } else if (status === "ready") {
+          get().addWhatsAppMessage(
+            `✨ *Order Ready & Packed:*\nآرڈر *${targetOrder.orderNumber}* گرم تھرمل بیگ میں پیک ہو چکا ہے اور رائیڈر کے حوالے کر دیا گیا ہے۔`,
+            "bot",
+            orderId
+          );
+        } else if (status === "dispatched") {
+          get().addWhatsAppMessage(
+            `🛵 *رائیڈر روانہ ہو چکا ہے:*\nرائیڈر *${targetOrder.riderName || "Muhammad Rizwan"}* (فون: ${targetOrder.riderPhone || "+92 302-7894561"}) آپ کی لوکیشن کی طرف روانہ ہو گیا ہے۔\n🗺️ *رائڈر لوکیشن روٹ:* ${mapsLink}`,
+            "rider",
+            orderId
+          );
+        } else if (status === "delivered") {
+          get().addWhatsAppMessage(
+            `🎉 *Order Delivered!*\nآرڈر *${targetOrder.orderNumber}* آپ کو پہنچا دیا گیا ہے۔ Capital Pizza Naya Lahore کا انتخاب کرنے کا شکریہ! Enjoy your meal!`,
+            "bot",
+            orderId
+          );
+        }
+      },
+
+      // Receipts
+      selectedReceiptOrder: null,
+      isReceiptModalOpen: false,
+      openReceiptModal: (order) => set({ selectedReceiptOrder: order, isReceiptModalOpen: true }),
+      closeReceiptModal: () => set({ isReceiptModalOpen: false, selectedReceiptOrder: null }),
+
+      // WhatsApp Simulator
+      isWhatsAppOpen: false,
+      setIsWhatsAppOpen: (open) => set({ isWhatsAppOpen: open }),
+      whatsAppMessages: [
+        {
+          id: "m-1",
+          timestamp: "12:45 PM",
+          sender: "bot",
+          text: "👋 خوش آمدید! *Capital Pizza (Adda Naya Lahore, Jhang Road near Gojra)* میں آپ کا خیر مقدم ہے۔ آن لائن آرڈر کریں اور لائیو رائیڈر لوکیشن حاصل کریں۔",
+        },
+      ],
+      addWhatsAppMessage: (text, sender = "bot", orderId) => {
+        const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const newMsg: WhatsAppMessage = {
+          id: `wa-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+          timestamp: time,
+          sender,
+          text,
+          orderId,
+        };
+        set((state) => ({
+          whatsAppMessages: [...state.whatsAppMessages, newMsg],
+          isWhatsAppOpen: true,
+        }));
+      },
+
+      // Sound Alerts
+      soundAlertsEnabled: true,
+      toggleSoundAlerts: () => set((state) => ({ soundAlertsEnabled: !state.soundAlertsEnabled })),
+
+      // Computations
+      getCartSubtotal: () => {
+        return Math.round(
+          get()
+            .cart.reduce((sum, item) => sum + item.totalPrice, 0)
+        );
+      },
+      getCartTax: () => {
+        return 0; // Tax inclusive
+      },
+      getDeliveryFee: () => {
+        if (get().orderType === "takeaway") return 0;
+        if (get().appliedCoupon === "FREEDELIVERY") return 0;
+        return 100; // Rs. 100 local delivery
+      },
+      getCartTotal: () => {
+        const subtotal = get().getCartSubtotal();
+        const delivery = get().getDeliveryFee();
+        const discount = get().couponDiscount;
+        return Math.max(0, subtotal + delivery - discount);
+      },
+      getCartItemCount: () => {
+        return get().cart.reduce((sum, item) => sum + item.quantity, 0);
+      },
+    }),
+    {
+      name: "capital-pizza-store-v3",
+      partialize: (state) => ({
+        cart: state.cart,
+        orderType: state.orderType,
+        appliedCoupon: state.appliedCoupon,
+        couponDiscount: state.couponDiscount,
+        deliveryDetails: state.deliveryDetails,
+        orders: state.orders,
+        ingredients: state.ingredients,
+        products: state.products,
+        whatsAppMessages: state.whatsAppMessages,
+        isAdminLoggedIn: state.isAdminLoggedIn,
+        adminUser: state.adminUser,
+      }),
+    }
+  )
+);

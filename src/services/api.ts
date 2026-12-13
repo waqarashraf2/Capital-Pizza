@@ -1,0 +1,61 @@
+const API_BASE = "http://127.0.0.1:8000/api/v1";
+
+export const apiClient = {
+  async getMenu() {
+    try {
+      const res = await fetch(`${API_BASE}/menu`, { cache: "no-store" });
+      if (!res.ok) throw new Error("Failed to fetch menu");
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async getCustomizerOptions() {
+    try {
+      const res = await fetch(`${API_BASE}/customizer/options`, { cache: "no-store" });
+      if (!res.ok) throw new Error("Failed to fetch customizer options");
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async createOrder(orderPayload: unknown) {
+    try {
+      const res = await fetch(`${API_BASE}/orders/create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(orderPayload),
+      });
+      if (!res.ok) throw new Error("Failed to submit order to Laravel API");
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async trackOrder(orderId: string) {
+    try {
+      const res = await fetch(`${API_BASE}/orders/track/${orderId}`);
+      if (!res.ok) throw new Error("Failed to track order");
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async toggleStock(itemType: "product" | "ingredient", itemId: string) {
+    try {
+      const res = await fetch(`${API_BASE}/admin/inventory/toggle`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ item_type: itemType, item_id: itemId }),
+      });
+      if (!res.ok) throw new Error("Failed to toggle stock");
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+};
