@@ -52,4 +52,4 @@ jobs:
       - name: Run Laravel Migrations & Seed on Hostinger
         run: |
           ssh -p ${{ secrets.HOSTINGER_PORT }} ${{ secrets.HOSTINGER_USER }}@${{ secrets.HOSTINGER_HOST }} \
-            "cd ~/domains/api.capitalpiza.com/public_html && php artisan migrate --force && php artisan db:seed --force || true"
+            "cd ~/domains/api.capitalpiza.com/public_html && php artisan migrate --force && php artisan db:seed --force"
