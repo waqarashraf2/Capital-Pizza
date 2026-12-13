@@ -15,10 +15,15 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Crust & Crave | Luxury Fast Food & Pizza Ecosystem",
+  title: "Capital Piza | Best Pizza in Town — Adda Naya Lahore, Gojra",
   description:
-    "Artisan stone-fired Neapolitan sourdough pizzas, gourmet double smash burgers, and loaded sides with live kitchen tracking and POS ecosystem.",
-  keywords: ["pizza", "artisan pizza", "smash burger", "fast food", "pos", "kds", "crust and crave"],
+    "Order fresh 450°C stone-oven artisan pizzas, crispy zinger burgers, double smash beef burgers, and cheesy fries from Capital Piza.",
+  keywords: ["capital piza", "pizza", "naya lahore", "gojra", "smash burger", "fast food"],
+  icons: {
+    icon: "/logo.jpg",
+    shortcut: "/logo.jpg",
+    apple: "/logo.jpg",
+  },
 };
 
 export default function RootLayout({
