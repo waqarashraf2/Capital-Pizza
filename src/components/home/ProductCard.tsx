@@ -119,14 +119,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
           <div className="flex items-center gap-2">
             {product.isCustomizable ? (
-              <button
-                disabled={!product.inStock}
-                onClick={() => openCustomizer(product)}
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary to-[#D62839] hover:from-primary-hover hover:to-primary disabled:opacity-40 text-white text-xs font-bold shadow-glow flex items-center gap-1.5 transition active:scale-95"
+              <Link
+                href={`/product/${product.id}`}
+                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary to-[#D62839] hover:from-primary-hover hover:to-primary text-white text-xs font-bold shadow-glow flex items-center gap-1.5 transition active:scale-95"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>Customize</span>
-              </button>
+                <span>Order & Customize</span>
+              </Link>
             ) : (
               <button
                 disabled={!product.inStock}
