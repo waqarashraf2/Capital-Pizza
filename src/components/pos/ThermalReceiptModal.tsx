@@ -24,6 +24,7 @@ export const ThermalReceiptModal: React.FC = () => {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
+          id="thermal-receipt"
           className="relative w-full max-w-sm bg-white text-black p-6 rounded-xl shadow-2xl overflow-hidden my-auto print:shadow-none print:w-full print:max-w-none print:p-2 font-mono text-xs select-text"
         >
           {/* Close & Print Toolbar */}
