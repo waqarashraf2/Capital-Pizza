@@ -15,6 +15,10 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://capitalpiza.com"),
+  alternates: {
+    canonical: "/",
+  },
   title: "Capital Piza | Best Pizza in Town — Adda Naya Lahore, Gojra",
   description:
     "Order fresh 450°C stone-oven artisan pizzas, crispy zinger burgers, double smash beef burgers, and cheesy fries from Capital Piza.",
