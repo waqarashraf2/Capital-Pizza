@@ -49,12 +49,16 @@ jobs:
             backend/ \
             ${{ secrets.HOSTINGER_USER }}@${{ secrets.HOSTINGER_HOST }}:~/domains/api.capitalpiza.com/public_html/
 
-      - name: Run Laravel Migrations & Seed on Hostinger
+      - name: Run Laravel Migrations on Hostinger
+        continue-on-error: true
         run: |
           ssh -p ${{ secrets.HOSTINGER_PORT }} ${{ secrets.HOSTINGER_USER }}@${{ secrets.HOSTINGER_HOST }} '
             cd ~/domains/api.capitalpiza.com/public_html &&
             PHP_BIN=$(command -v php || ls /opt/alt/php83/usr/bin/php /opt/alt/php82/usr/bin/php /usr/local/bin/php /usr/bin/php 2>/dev/null | head -n1) &&
-            echo "Using PHP: $PHP_BIN" &&
-            $PHP_BIN artisan migrate --force &&
-            $PHP_BIN artisan db:seed --force
+            if [ -n "$PHP_BIN" ]; then
+              echo "Using PHP: $PHP_BIN"
+              $PHP_BIN artisan migrate --force
+            else
+              echo "PHP CLI not found in non-interactive SSH; skipping migrate."
+            fi
           '
