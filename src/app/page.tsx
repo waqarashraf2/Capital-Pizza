@@ -6,6 +6,7 @@ import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/navigation/Footer";
 import { FlyingPizzaJourney } from "@/components/home/FlyingPizzaJourney";
 import { ExplodedCraftSection } from "@/components/home/ExplodedCraftSection";
+import { BurgerScrollStory } from "@/components/home/BurgerScrollStory";
 import { MorphingDishPreview } from "@/components/home/MorphingDishPreview";
 import { CategoryBar } from "@/components/home/CategoryBar";
 import { ProductCard } from "@/components/home/ProductCard";
@@ -75,6 +76,14 @@ export default function HomePage() {
             {/* Exploded-Layers Craft Architecture (Pizza / Burger) */}
             <ExplodedCraftSection
               onOrderClick={() => {
+                document.getElementById("menu-section")?.scrollIntoView({ behavior: "smooth" });
+              }}
+            />
+
+            {/* Cinematic Smash Burger Scroll Story (Canvas + MP4 Scrubbing) */}
+            <BurgerScrollStory
+              onOrderBurgers={() => {
+                setSelectedCategory("burgers");
                 document.getElementById("menu-section")?.scrollIntoView({ behavior: "smooth" });
               }}
             />
