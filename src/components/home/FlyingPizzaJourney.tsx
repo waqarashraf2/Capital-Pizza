@@ -35,7 +35,7 @@ export const FlyingPizzaJourney: React.FC<FlyingPizzaJourneyProps> = ({
   return (
     <div ref={journeyRef} className="relative">
       {/* Desktop Continuous Flying Pizza */}
-      <div className="hidden lg:block pointer-events-none fixed inset-0 z-10">
+      <div className="hidden lg:block pointer-events-none fixed inset-0 z-20">
         <motion.div
           style={{
             x: pizzaX,
@@ -49,9 +49,9 @@ export const FlyingPizzaJourney: React.FC<FlyingPizzaJourneyProps> = ({
             style={{ rotate: pizzaRotate }}
             src="/pizza-hero.png"
             alt="Capital Piza Flying"
-            className="w-full h-full object-contain drop-shadow-[0_28px_50px_rgba(0,0,0,0.75)]"
+            className="w-full h-full object-contain drop-shadow-[0_34px_38px_rgba(122,62,20,0.38)]"
           />
-          <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-[#14151B]/95 border border-white/15 backdrop-blur-md flex items-center gap-2 shadow-xl whitespace-nowrap">
+          <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-white border border-surface-border flex items-center gap-2 shadow-card3d whitespace-nowrap">
             <img
               src="/logo.jpg"
               alt="Capital Piza"

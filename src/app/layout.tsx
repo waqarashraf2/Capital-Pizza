@@ -36,7 +36,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${outfit.variable} dark`}>
+    <html lang="en" className={`${inter.variable} ${outfit.variable}`}>
       <body className="bg-background text-cream antialiased min-h-screen flex flex-col selection:bg-primary selection:text-white">
         {children}
       </body>

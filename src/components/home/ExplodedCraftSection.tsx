@@ -109,10 +109,10 @@ export const ExplodedCraftSection: React.FC<ExplodedCraftSectionProps> = ({
   return (
     <section
       ref={sectionRef}
-      className="relative bg-[#0E0F14] border-b border-white/10 py-20 lg:py-28 overflow-hidden"
+      className="relative bg-background border-b border-surface-border py-20 lg:py-28 overflow-hidden"
     >
       {/* Subtle Editorial Split-Band Background */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#161822] to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-surface-light to-transparent" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         {/* Top Bar: Title + Pizza/Burger Switcher */}
@@ -131,7 +131,7 @@ export const ExplodedCraftSection: React.FC<ExplodedCraftSectionProps> = ({
           </div>
 
           {/* Interactive Mode Switcher */}
-          <div className="inline-flex items-center p-1.5 rounded-2xl bg-black/50 border border-white/10 self-start md:self-auto">
+          <div className="inline-flex items-center p-1.5 rounded-2xl bg-surface border border-surface-border shadow-card3d self-start md:self-auto">
             <button
               onClick={() => setMode("pizza")}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
@@ -167,7 +167,7 @@ export const ExplodedCraftSection: React.FC<ExplodedCraftSectionProps> = ({
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.35, delay: index * 0.05 }}
-                  className={`w-full px-6 py-4 rounded-[28px] bg-gradient-to-r ${layer.color} border ${layer.border} shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-md flex items-center justify-between gap-4`}
+                  className={`w-full px-6 py-4 rounded-[28px] bg-gradient-to-r ${layer.color} ${layer.color.includes("text-") ? "" : "text-white"} border ${layer.border} shadow-[0_1px_0_rgba(255,255,255,0.35)_inset,0_18px_36px_-14px_rgba(122,62,20,0.45)] flex items-center justify-between gap-4`}
                 >
                   <div className="flex items-center gap-3.5">
                     <span className="text-2xl sm:text-3xl select-none">{layer.emoji}</span>
@@ -187,8 +187,8 @@ export const ExplodedCraftSection: React.FC<ExplodedCraftSectionProps> = ({
           </div>
 
           {/* Right: Editorial Callout & Quick Order */}
-          <div className="lg:col-span-5 space-y-6 bg-[#14151B]/90 border border-white/10 rounded-3xl p-7 sm:p-9 shadow-2xl">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-400">
+          <div className="lg:col-span-5 space-y-6 bg-surface/90 border border-surface-border rounded-3xl p-7 sm:p-9 shadow-2xl">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-600">
               <Sparkles className="w-4 h-4" />
               <span>Made Fresh To Order</span>
             </div>

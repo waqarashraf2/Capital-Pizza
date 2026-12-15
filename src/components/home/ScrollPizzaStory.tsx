@@ -18,7 +18,7 @@ const STORY_STEPS = [
     highlight: "100% Fresh Daily • Zero Frozen Base",
     icon: ChefHat,
     color: "from-amber-500/20 to-orange-600/10",
-    accent: "text-amber-400",
+    accent: "text-amber-600",
   },
   {
     step: "02",
@@ -29,7 +29,7 @@ const STORY_STEPS = [
     highlight: "Imported Herbs • Pure Dairy Mozzarella",
     icon: Sparkles,
     color: "from-red-500/20 to-rose-600/10",
-    accent: "text-red-400",
+    accent: "text-red-600",
   },
   {
     step: "03",
@@ -40,7 +40,7 @@ const STORY_STEPS = [
     highlight: "Wood-Fired Style • Piping Hot",
     icon: Flame,
     color: "from-orange-500/20 to-red-600/10",
-    accent: "text-orange-400",
+    accent: "text-orange-600",
   },
   {
     step: "04",
@@ -51,7 +51,7 @@ const STORY_STEPS = [
     highlight: "15–25 Min Express Delivery",
     icon: Clock,
     color: "from-emerald-500/20 to-teal-600/10",
-    accent: "text-emerald-400",
+    accent: "text-emerald-600",
   },
 ];
 
@@ -84,7 +84,7 @@ export const ScrollPizzaStory: React.FC<ScrollPizzaStoryProps> = ({ onOrderClick
   return (
     <section
       ref={containerRef}
-      className="relative bg-[#0B0C10] border-y border-white/5 py-16 lg:py-24 overflow-x-clip"
+      className="relative bg-background border-y border-surface-border py-16 lg:py-24 overflow-x-clip"
     >
       {/* Ambient Background Glow */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -146,12 +146,12 @@ export const ScrollPizzaStory: React.FC<ScrollPizzaStoryProps> = ({ onOrderClick
               />
 
               {/* Rotating Orbit Ring */}
-              <div className="absolute inset-2 rounded-full border border-dashed border-white/10 animate-[spin_40s_linear_infinite]" />
+              <div className="absolute inset-2 rounded-full border border-dashed border-surface-border animate-[spin_40s_linear_infinite]" />
 
               {/* Floating Herb / Ingredient 1 */}
               <motion.div
                 style={{ y: basilY, rotate: basilRotate }}
-                className="absolute -top-6 -left-6 z-20 px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 backdrop-blur-md text-xs font-bold text-emerald-300 shadow-lg"
+                className="absolute -top-6 -left-6 z-20 px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 backdrop-blur-md text-xs font-bold text-emerald-600 shadow-lg"
               >
                 🌿 Fresh Basil
               </motion.div>
@@ -159,7 +159,7 @@ export const ScrollPizzaStory: React.FC<ScrollPizzaStoryProps> = ({ onOrderClick
               {/* Floating Herb / Ingredient 2 */}
               <motion.div
                 style={{ y: chiliY, rotate: chiliRotate }}
-                className="absolute -bottom-6 -right-6 z-20 px-3 py-1.5 rounded-full bg-red-500/20 border border-red-400/30 backdrop-blur-md text-xs font-bold text-red-300 shadow-lg"
+                className="absolute -bottom-6 -right-6 z-20 px-3 py-1.5 rounded-full bg-red-500/20 border border-red-400/30 backdrop-blur-md text-xs font-bold text-red-600 shadow-lg"
               >
                 🔥 450°C Oven
               </motion.div>
@@ -176,10 +176,10 @@ export const ScrollPizzaStory: React.FC<ScrollPizzaStoryProps> = ({ onOrderClick
                 <img
                   src="/pizza-hero.png"
                   alt="Capital Piza Signature"
-                  className="w-full h-full object-contain drop-shadow-[0_25px_45px_rgba(0,0,0,0.75)]"
+                  className="w-full h-full object-contain drop-shadow-[0_30px_34px_rgba(122,62,20,0.38)]"
                 />
                 {/* Center Capital Piza Badge */}
-                <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-[#14151B]/95 border border-white/15 backdrop-blur-md flex items-center gap-2 shadow-xl whitespace-nowrap">
+                <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-surface/95 border border-surface-border backdrop-blur-md flex items-center gap-2 shadow-xl whitespace-nowrap">
                   <img
                     src="/logo.jpg"
                     alt="Capital Piza"
@@ -204,11 +204,11 @@ export const ScrollPizzaStory: React.FC<ScrollPizzaStoryProps> = ({ onOrderClick
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, amount: 0.35 }}
                   transition={{ duration: 0.45, delay: idx * 0.05 }}
-                  className={`relative p-6 sm:p-8 rounded-3xl bg-gradient-to-br ${item.color} border border-white/10 backdrop-blur-md shadow-xl hover:border-primary/40 transition-colors`}
+                  className={`relative p-6 sm:p-8 rounded-3xl bg-white bg-gradient-to-br ${item.color} border border-surface-border shadow-card3d hover:shadow-lift hover:-translate-y-1 hover:border-primary/30 transition-all duration-300`}
                 >
                   <div className="flex items-start justify-between gap-4 mb-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-center">
+                      <div className="w-11 h-11 rounded-2xl bg-white/80 border border-surface-border shadow-sm flex items-center justify-center">
                         <Icon className={`w-5 h-5 ${item.accent}`} />
                       </div>
                       <div>
@@ -220,7 +220,7 @@ export const ScrollPizzaStory: React.FC<ScrollPizzaStoryProps> = ({ onOrderClick
                         </h3>
                       </div>
                     </div>
-                    <span className="text-3xl font-black text-white/10 font-display select-none">
+                    <span className="text-3xl font-black text-primary/25 font-display select-none">
                       {item.step}
                     </span>
                   </div>
@@ -229,7 +229,7 @@ export const ScrollPizzaStory: React.FC<ScrollPizzaStoryProps> = ({ onOrderClick
                     {item.description}
                   </p>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-surface-border">
                     <span className="text-xs font-semibold text-cream/90">
                       ✦ {item.highlight}
                     </span>

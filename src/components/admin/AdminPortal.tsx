@@ -57,9 +57,9 @@ export const AdminPortal: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0C0D11] text-cream flex flex-col">
+    <div className="min-h-screen bg-background text-cream flex flex-col">
       {/* Top Admin Navigation Bar */}
-      <header className="h-16 bg-[#13141B] border-b border-surface-border px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-md">
+      <header className="h-16 bg-surface border-b border-surface-border px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-md">
         <div className="flex items-center gap-4">
           <button
             onClick={() => setViewMode("storefront")}
@@ -111,7 +111,7 @@ export const AdminPortal: React.FC = () => {
       {/* Main Admin Grid */}
       <div className="flex-1 flex flex-col md:flex-row">
         {/* Sidebar */}
-        <aside className="w-full md:w-64 bg-[#111218] border-b md:border-b-0 md:border-r border-surface-border p-4 space-y-2 flex-shrink-0">
+        <aside className="w-full md:w-64 bg-surface border-b md:border-b-0 md:border-r border-surface-border p-4 space-y-2 flex-shrink-0">
           <div className="text-[10px] uppercase font-bold text-cream-dark px-3 py-1 tracking-wider">
             Management Modules
           </div>

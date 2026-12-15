@@ -29,7 +29,7 @@ export const DealsSection: React.FC = () => {
         {COMBOS.map((combo) => (
           <div
             key={combo.id}
-            className="rounded-3xl bg-gradient-to-tr from-surface via-[#1C1E29] to-surface border border-surface-border p-6 shadow-luxury flex flex-col sm:flex-row gap-6 items-center group hover:border-crust/50 transition-all duration-300 relative overflow-hidden"
+            className="rounded-3xl bg-gradient-to-tr from-surface via-surface-light to-surface border border-surface-border p-6 shadow-card3d hover:shadow-lift hover:-translate-y-1 flex flex-col sm:flex-row gap-6 items-center group hover:border-crust/50 transition-all duration-300 relative overflow-hidden"
           >
             <div className="absolute top-0 right-0 w-36 h-36 bg-crust/10 rounded-full blur-2xl pointer-events-none" />
 
@@ -65,19 +65,19 @@ export const DealsSection: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-surface-border/60">
-                <div>
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-surface-border/60">
+                <div className="whitespace-nowrap">
                   <div className="text-[10px] text-cream-dark line-through">
                     Rs. {combo.originalPrice}
                   </div>
-                  <div className="text-2xl font-black font-display text-cream">
+                  <div className="text-xl sm:text-2xl font-black font-display text-cream">
                     Rs. {combo.price}
                   </div>
                 </div>
 
                 <button
                   onClick={() => openComboBuilder(combo)}
-                  className="py-2.5 px-5 rounded-xl bg-gradient-to-r from-primary to-[#D62839] hover:from-primary-hover hover:to-primary text-white font-bold text-xs shadow-glow flex items-center gap-1.5 transition active:scale-95"
+                  className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-primary to-[#D62839] hover:from-primary-hover hover:to-primary text-white font-bold text-xs shadow-glow flex items-center gap-1.5 transition active:scale-95 whitespace-nowrap"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   Customize Bundle

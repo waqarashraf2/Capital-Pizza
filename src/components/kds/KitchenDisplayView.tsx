@@ -22,7 +22,7 @@ import { playOrderChime } from "@/utils/sound";
 import { Order, OrderStatus } from "@/types";
 
 const COLUMNS: { id: OrderStatus; title: string; color: string; bg: string }[] = [
-  { id: "received", title: "New Orders", color: "text-amber-400", bg: "border-amber-500/30" },
+  { id: "received", title: "New Orders", color: "text-amber-600", bg: "border-amber-500/30" },
   { id: "cooking", title: "In Oven (Cooking)", color: "text-primary", bg: "border-primary/30" },
   { id: "ready", title: "Ready / Packed", color: "text-accent-green", bg: "border-accent-green/30" },
   { id: "dispatched", title: "Dispatched", color: "text-accent-teal", bg: "border-accent-teal/30" },
@@ -178,7 +178,7 @@ export const KitchenDisplayView: React.FC = () => {
                               isUrgent
                                 ? "bg-primary/20 text-primary border border-primary/40 animate-pulse"
                                 : isWarning
-                                ? "bg-amber-500/20 text-amber-400 border border-amber-500/40"
+                                ? "bg-amber-500/20 text-amber-600 border border-amber-500/40"
                                 : "bg-accent-green/20 text-accent-green"
                             }`}
                           >
@@ -207,7 +207,7 @@ export const KitchenDisplayView: React.FC = () => {
                                     </div>
                                   )}
                                   {item.customization.specialInstructions && (
-                                    <div className="text-amber-300 font-semibold bg-amber-500/10 p-1 rounded mt-1">
+                                    <div className="text-amber-600 font-semibold bg-amber-500/10 p-1 rounded mt-1">
                                       ⚠️ Note: &quot;{item.customization.specialInstructions}&quot;
                                     </div>
                                   )}

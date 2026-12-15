@@ -75,7 +75,7 @@ export const MorphingDishPreview: React.FC<MorphingDishPreviewProps> = ({
   const current = CATEGORY_VISUALS[selectedCategory] || CATEGORY_VISUALS.all;
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-[#14151B] border border-white/10 p-5 sm:p-6 shadow-2xl">
+    <div className="relative overflow-hidden rounded-3xl bg-surface border border-surface-border p-5 sm:p-6 shadow-2xl">
       <div
         className={`pointer-events-none absolute -right-10 -top-10 w-64 h-64 rounded-full bg-gradient-to-br ${current.glow} blur-3xl transition-colors duration-500`}
       />
@@ -83,7 +83,7 @@ export const MorphingDishPreview: React.FC<MorphingDishPreviewProps> = ({
       <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6">
         {/* Left Text */}
         <div className="space-y-2 text-center sm:text-left">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-primary">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-light border border-surface-border text-xs font-bold text-primary">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{current.badge}</span>
           </div>
@@ -107,7 +107,7 @@ export const MorphingDishPreview: React.FC<MorphingDishPreviewProps> = ({
 
         {/* Right Morphing Rotating Dish */}
         <div className="relative w-28 h-28 sm:w-36 sm:h-36 flex-shrink-0 flex items-center justify-center">
-          <div className="absolute inset-0 rounded-full border border-dashed border-white/15 animate-[spin_25s_linear_infinite]" />
+          <div className="absolute inset-0 rounded-full border border-dashed border-surface-border animate-[spin_25s_linear_infinite]" />
           <AnimatePresence mode="wait">
             <motion.div
               key={selectedCategory + "-img"}

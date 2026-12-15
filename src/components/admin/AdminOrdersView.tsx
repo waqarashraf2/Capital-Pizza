@@ -154,7 +154,7 @@ export const AdminOrdersView: React.FC = () => {
                           onChange={(e) => updateOrderStatus(order.id, e.target.value as OrderStatus)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider border focus:outline-none ${
                             order.status === "received"
-                              ? "bg-amber-500/20 text-amber-400 border-amber-500/40"
+                              ? "bg-amber-500/20 text-amber-600 border-amber-500/40"
                               : order.status === "cooking"
                               ? "bg-primary/20 text-primary border-primary/40"
                               : order.status === "ready"

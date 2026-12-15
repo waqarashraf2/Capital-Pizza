@@ -44,7 +44,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       initial={{ opacity: 0, y: 15 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      className={`group rounded-3xl bg-surface border border-surface-border hover:border-crust/50 transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-lg hover:shadow-luxury relative ${
+      className={`group rounded-3xl bg-surface border border-surface-border hover:border-crust/50 transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-card3d hover:shadow-lift hover:-translate-y-1.5 relative ${
         !product.inStock ? "opacity-70" : ""
       }`}
     >
@@ -73,14 +73,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
         {/* Dietary / Time Tag */}
         <div className="absolute top-3 right-3 z-10">
-          <span className="px-2 py-1 rounded-full bg-black/60 backdrop-blur-md text-cream text-[10px] font-semibold flex items-center gap-1 border border-white/10">
+          <span className="px-2 py-1 rounded-full bg-white/85 backdrop-blur-md text-cream shadow-sm text-[10px] font-semibold flex items-center gap-1 border border-surface-border">
             <Clock className="w-3 h-3 text-crust" />
             {product.preparationTimeMins}m
           </span>
         </div>
 
         {!product.inStock && (
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-20">
+          <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center z-20">
             <span className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-glow">
               <XCircle className="w-4 h-4" /> Temporarily Sold Out
             </span>

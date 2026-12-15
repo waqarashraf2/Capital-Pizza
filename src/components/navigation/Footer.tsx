@@ -18,7 +18,7 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-[#090A0D] border-t border-surface-border text-cream-dark py-14">
+    <footer className="bg-surface-light border-t border-surface-border text-cream-dark py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Brand Col */}

@@ -19,7 +19,7 @@ export const ThermalReceiptModal: React.FC = () => {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto print:p-0 print:bg-white">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E1714]/45 backdrop-blur-md overflow-y-auto print:p-0 print:bg-white">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}

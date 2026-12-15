@@ -29,7 +29,7 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#0B0C10]">
+    <div className="flex flex-col min-h-screen bg-background">
       <Navbar />
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-10 lg:py-16">
@@ -41,10 +41,10 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
           <span>Back to Full Menu</span>
         </Link>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-14 items-center">
           {/* Left: Product Image */}
-          <div className="lg:col-span-6">
-            <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[#14151B] shadow-2xl aspect-square max-h-[500px] w-full">
+          <div className="md:col-span-5">
+            <div className="relative rounded-3xl overflow-hidden border border-surface-border bg-surface shadow-card3d aspect-square max-h-[440px] w-full">
               <img
                 src={product.image}
                 alt={product.name}
@@ -57,8 +57,8 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
           </div>
 
           {/* Right: SEO Content & Order Actions */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-400 text-xs font-bold">
+          <div className="md:col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-600 text-xs font-bold">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Freshly Baked at Adda Naya Lahore, Gojra</span>
             </div>
@@ -93,19 +93,19 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
               {product.categoryId === "pizzas" && (
                 <button
                   onClick={() => openCustomizer(product)}
-                  className="flex-1 sm:flex-none px-7 py-4 rounded-2xl bg-surface hover:bg-surface-light border border-white/10 text-cream font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95"
+                  className="flex-1 sm:flex-none px-7 py-4 rounded-2xl bg-surface hover:bg-surface-light border border-surface-border text-cream font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95"
                 >
-                  <Flame className="w-4 h-4 text-amber-400" />
+                  <Flame className="w-4 h-4 text-amber-600" />
                   <span>Customize Size & Crust</span>
                 </button>
               )}
             </div>
 
             {/* Trust Badges */}
-            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-white/10">
+            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-surface-border">
               <div>
                 <div className="text-sm font-black text-cream flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-amber-400" />
+                  <Clock className="w-4 h-4 text-amber-600" />
                   <span>20-30 Min</span>
                 </div>
                 <div className="text-[11px] text-cream-dark">Express Delivery</div>
@@ -119,7 +119,7 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
               </div>
               <div>
                 <div className="text-sm font-black text-cream flex items-center gap-1.5">
-                  <Award className="w-4 h-4 text-emerald-400" />
+                  <Award className="w-4 h-4 text-emerald-600" />
                   <span>100% Halal</span>
                 </div>
                 <div className="text-[11px] text-cream-dark">Pure Mozzarella</div>

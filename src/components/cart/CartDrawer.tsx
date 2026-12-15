@@ -69,7 +69,7 @@ export const CartDrawer: React.FC = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsCartDrawerOpen(false)}
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#1E1714]/45 backdrop-blur-sm"
           />
 
           {/* Drawer Container */}
@@ -79,7 +79,7 @@ export const CartDrawer: React.FC = () => {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="w-screen max-w-md bg-[#13141A] border-l border-surface-border flex flex-col shadow-2xl"
+              className="w-screen max-w-md bg-surface border-l border-surface-border flex flex-col shadow-2xl"
             >
               {/* Drawer Header */}
               <div className="p-5 border-b border-surface-border bg-surface flex items-center justify-between">

@@ -182,7 +182,7 @@ export const ApiDocsView: React.FC = () => {
                         ? "bg-accent-green/20 text-accent-green"
                         : ep.method === "POST"
                         ? "bg-primary/20 text-primary"
-                        : "bg-amber-500/20 text-amber-400"
+                        : "bg-amber-500/20 text-amber-600"
                     }`}
                   >
                     {ep.method}
@@ -206,7 +206,7 @@ export const ApiDocsView: React.FC = () => {
                     ? "bg-accent-green/20 text-accent-green"
                     : selectedEndpoint.method === "POST"
                     ? "bg-primary/20 text-primary"
-                    : "bg-amber-500/20 text-amber-400"
+                    : "bg-amber-500/20 text-amber-600"
                 }`}
               >
                 {selectedEndpoint.method}
@@ -224,7 +224,7 @@ export const ApiDocsView: React.FC = () => {
               <div className="text-xs font-bold text-crust mb-1.5 flex items-center justify-between">
                 <span>Request Body (JSON)</span>
               </div>
-              <pre className="p-4 rounded-xl bg-[#0B0C10] border border-surface-border text-cream font-mono text-[11px] overflow-x-auto">
+              <pre className="p-4 rounded-xl bg-background border border-surface-border text-cream font-mono text-[11px] overflow-x-auto">
                 {JSON.stringify(selectedEndpoint.requestBody, null, 2)}
               </pre>
             </div>
@@ -242,7 +242,7 @@ export const ApiDocsView: React.FC = () => {
                 {copied ? "Copied!" : "Copy"}
               </button>
             </div>
-            <pre className="p-4 rounded-xl bg-[#0B0C10] border border-surface-border text-cream-muted font-mono text-[11px] overflow-x-auto max-h-72">
+            <pre className="p-4 rounded-xl bg-background border border-surface-border text-cream-muted font-mono text-[11px] overflow-x-auto max-h-72">
               {JSON.stringify(selectedEndpoint.sampleResponse, null, 2)}
             </pre>
           </div>

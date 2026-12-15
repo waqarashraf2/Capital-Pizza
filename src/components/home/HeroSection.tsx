@@ -19,7 +19,8 @@ export const HeroSection: React.FC = () => {
   return (
     <section className="relative overflow-hidden pt-8 pb-14 lg:pt-12 lg:pb-20 border-b border-surface-border">
       {/* Background Decorative Ambient Lighting */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-primary/20 via-crust/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -top-32 right-[-10%] w-[720px] h-[720px] bg-gradient-to-br from-crust-amber/25 via-crust/15 to-transparent rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-[-20%] left-[-10%] w-[520px] h-[520px] bg-gradient-to-tr from-primary/10 to-transparent rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -31,7 +32,7 @@ export const HeroSection: React.FC = () => {
             className="lg:col-span-7 space-y-6 text-center lg:text-left"
           >
             {/* Brand + Location Pill */}
-            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-surface-light/90 border border-white/10 shadow-lg backdrop-blur-md">
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-surface-light/90 border border-surface-border shadow-lg backdrop-blur-md">
               <img
                 src="/logo.jpg"
                 alt="Capital Piza Logo"
@@ -94,8 +95,8 @@ export const HeroSection: React.FC = () => {
                 <div className="text-[11px] text-cream-dark">Stone Oven Baking</div>
               </div>
               <div>
-                <div className="text-xl sm:text-2xl font-black font-display text-cream flex items-center justify-center lg:justify-start gap-1">
-                  <Award className="w-4 h-4 text-accent-green" />
+                <div className="text-xl sm:text-2xl font-black font-display text-cream flex items-center justify-center lg:justify-start gap-1 whitespace-nowrap">
+                  <Award className="w-4 h-4 text-accent-green flex-shrink-0" />
                   100% Halal
                 </div>
                 <div className="text-[11px] text-cream-dark">Fresh Daily Meat & Cheese</div>
@@ -103,9 +104,11 @@ export const HeroSection: React.FC = () => {
             </div>
           </motion.div>
 
-          {/* Right Column: Visual Showcase */}
-          <div className="lg:col-span-5 relative flex items-center justify-center">
-            <div className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full border border-crust/20 animate-spin-slow pointer-events-none" />
+          {/* Right Column: 3D Visual Stage */}
+          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[300px] sm:min-h-[400px]">
+            {/* Subtle warm dashed orbit ring + soft floor shadow behind the flying pizza */}
+            <div className="absolute w-72 h-72 sm:w-[400px] sm:h-[400px] rounded-full border border-dashed border-crust/45 animate-spin-slow pointer-events-none" />
+            <div className="absolute bottom-2 sm:bottom-0 w-56 sm:w-72 h-7 rounded-[100%] bg-[#7A3E14]/20 blur-xl pointer-events-none" />
 
             <motion.div
               animate={{
@@ -119,31 +122,19 @@ export const HeroSection: React.FC = () => {
               }}
               className="relative z-10 group lg:hidden"
             >
-              <div className="relative w-64 h-64 sm:w-84 sm:h-84 md:w-96 md:h-96 rounded-3xl overflow-hidden shadow-luxury border-2 border-surface-border">
+              <div className="relative w-64 h-64 sm:w-80 sm:h-80">
                 <img
-                  src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?q=80&w=1000&auto=format&fit=crop"
-                  alt="Capital Pizza Naya Lahore"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  src="/pizza-hero.png"
+                  alt="Capital Piza signature stone-oven pizza"
+                  className="w-full h-full object-contain drop-shadow-[0_30px_35px_rgba(122,62,20,0.35)] group-hover:rotate-12 transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 text-left">
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-primary text-white font-bold uppercase tracking-wider">
-                    Most Ordered in Naya Lahore
-                  </span>
-                  <div className="font-bold text-cream text-base mt-1">
-                    Capital Pizza Royal Supreme
-                  </div>
-                  <div className="text-xs text-crust font-semibold">
-                    Loaded Chicken Tikka, Fajita & Mozzarella Cheese Pull
-                  </div>
-                </div>
               </div>
 
               {/* Floating Badge 1 */}
               <motion.div
                 animate={{ y: [0, 8, 0] }}
                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-                className="absolute -top-4 -left-4 sm:-left-8 bg-surface/90 backdrop-blur-md p-3 rounded-2xl border border-surface-border shadow-2xl flex items-center gap-2.5 z-20"
+                className="absolute -top-4 -left-4 sm:-left-8 bg-white/90 backdrop-blur-md p-3 rounded-2xl border border-surface-border shadow-card3d flex items-center gap-2.5 z-20"
               >
                 <div className="w-9 h-9 rounded-xl bg-accent-green/20 text-accent-green flex items-center justify-center font-bold">
                   📍
@@ -158,7 +149,7 @@ export const HeroSection: React.FC = () => {
               <motion.div
                 animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                className="absolute -bottom-4 -right-4 sm:-right-6 bg-surface/90 backdrop-blur-md p-3 rounded-2xl border border-surface-border shadow-2xl flex items-center gap-2.5 z-20"
+                className="absolute -bottom-4 -right-4 sm:-right-6 bg-white/90 backdrop-blur-md p-3 rounded-2xl border border-surface-border shadow-card3d flex items-center gap-2.5 z-20"
               >
                 <div className="w-9 h-9 rounded-xl bg-primary/20 text-primary flex items-center justify-center font-bold">
                   🛵

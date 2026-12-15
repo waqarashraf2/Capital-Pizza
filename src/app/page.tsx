@@ -33,13 +33,13 @@ export default function HomePage() {
   }, []);
 
   if (!mounted) {
-    return <div className="min-h-screen bg-[#0F0F12]" />;
+    return <div className="min-h-screen bg-background" />;
   }
 
   // If Admin Portal mode is active, show the full Admin Dashboard Layout
   if (viewMode === "admin") {
     return (
-      <div className="min-h-screen bg-[#0C0D11]">
+      <div className="min-h-screen bg-background">
         <AdminPortal />
         <ThermalReceiptModal />
         <WhatsAppSimulatorWidget />
@@ -57,7 +57,7 @@ export default function HomePage() {
   });
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#0F0F12]">
+    <div className="flex flex-col min-h-screen bg-background">
       {/* Customer Header */}
       <Navbar />
 

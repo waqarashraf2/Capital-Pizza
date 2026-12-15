@@ -161,13 +161,13 @@ export const PizzaCustomizerModal: React.FC = () => {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#1E1714]/45 backdrop-blur-md overflow-y-auto">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: 0.25 }}
-          className="relative w-full max-w-5xl bg-[#14151B] border border-surface-border rounded-2xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col"
+          className="relative w-full max-w-5xl bg-surface border border-surface-border rounded-2xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-surface-border bg-surface/80">
@@ -235,7 +235,7 @@ export const PizzaCustomizerModal: React.FC = () => {
                     />
                     {/* Live Active Toppings Pill */}
                     {toppings.length > 0 && (
-                      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/80 border border-white/15 backdrop-blur-md text-[10px] font-bold text-cream whitespace-nowrap shadow-lg">
+                      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/90 border border-surface-border backdrop-blur-md text-[10px] font-bold text-cream whitespace-nowrap shadow-lg">
                         +{toppings.length} Topping{toppings.length > 1 ? "s" : ""} Added
                       </div>
                     )}
@@ -385,7 +385,7 @@ export const PizzaCustomizerModal: React.FC = () => {
                         >
                           <div className="flex items-center gap-2">
                             <span
-                              className="w-3.5 h-3.5 rounded-full border border-white/20"
+                              className="w-3.5 h-3.5 rounded-full border border-surface-border"
                               style={{ backgroundColor: opt.color }}
                             />
                             <span className="font-semibold text-cream text-xs">{opt.name}</span>

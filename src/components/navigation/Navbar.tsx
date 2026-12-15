@@ -40,7 +40,7 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#0F0F12]/95 backdrop-blur-md border-b border-surface-border">
+    <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-surface-border shadow-[0_8px_30px_-18px_rgba(122,62,20,0.35)]">
       {/* Top Location & Hotline Bar */}
       <div className="bg-primary/10 border-b border-primary/20 py-1.5 px-4 text-center text-[11px] text-cream flex items-center justify-between max-w-7xl mx-auto">
         <div className="flex items-center gap-1.5 truncate">
@@ -95,7 +95,7 @@ export const Navbar: React.FC = () => {
           </div>
 
           {/* Customer Navigation Links */}
-          <nav className="hidden md:flex items-center gap-6 text-xs font-bold text-cream-dark">
+          <nav className="hidden md:flex items-center gap-6 text-xs font-bold text-cream-dark whitespace-nowrap">
             <button
               onClick={() => setViewMode("storefront")}
               className={`hover:text-cream transition ${viewMode === "storefront" ? "text-primary font-black" : ""}`}

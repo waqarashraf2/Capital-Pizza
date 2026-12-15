@@ -31,12 +31,12 @@ export const AdminLoginModal: React.FC = () => {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E1714]/45 backdrop-blur-md overflow-y-auto">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-md bg-[#14151B] border border-surface-border rounded-3xl shadow-2xl overflow-hidden my-auto p-6 space-y-6"
+          className="relative w-full max-w-md bg-surface border border-surface-border rounded-3xl shadow-2xl overflow-hidden my-auto p-6 space-y-6"
         >
           {/* Header */}
           <div className="flex items-start justify-between">

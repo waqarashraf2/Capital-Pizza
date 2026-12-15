@@ -125,12 +125,12 @@ export const CheckoutModal: React.FC = () => {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#1E1714]/45 backdrop-blur-md overflow-y-auto">
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 20 }}
-          className="relative w-full max-w-4xl bg-[#14151B] border border-surface-border rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col"
+          className="relative w-full max-w-4xl bg-surface border border-surface-border rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-surface-border bg-surface/90">
@@ -261,7 +261,7 @@ export const CheckoutModal: React.FC = () => {
 
                     <div
                       onClick={handleMapClick}
-                      className="h-36 w-full rounded-2xl bg-[#181B26] border-2 border-surface-border hover:border-crust/60 relative overflow-hidden cursor-crosshair group flex items-center justify-center transition-all shadow-inner"
+                      className="h-36 w-full rounded-2xl bg-surface border-2 border-surface-border hover:border-crust/60 relative overflow-hidden cursor-crosshair group flex items-center justify-center transition-all shadow-inner"
                       style={{
                         backgroundImage: `radial-gradient(#2E3447 1.5px, transparent 1.5px), radial-gradient(#2E3447 1.5px, #141620 1.5px)`,
                         backgroundSize: "18px 18px",
