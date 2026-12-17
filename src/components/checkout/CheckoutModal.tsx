@@ -42,6 +42,7 @@ export const CheckoutModal: React.FC = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [gpsSuccess, setGpsSuccess] = useState(false);
+  const [gpsStatusMsg, setGpsStatusMsg] = useState<string | null>(null);
 
   const [pinCoordinates, setPinCoordinates] = useState({
     lat: deliveryDetails.latitude || RESTAURANT_INFO.coords.lat,
@@ -50,13 +51,14 @@ export const CheckoutModal: React.FC = () => {
 
   if (!isCheckoutModalOpen) return null;
 
-  // HTML5 Live GPS Geolocation Auto-Detection
+  // HTML5 Live GPS Geolocation Auto-Detection (asks native browser permission & auto-runs)
   const handleDetectGPS = () => {
     if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser.");
+      setGpsStatusMsg("Aapka browser GPS location support nahi karta.");
       return;
     }
 
+    setGpsStatusMsg(null);
     setIsLocating(true);
 
     const applyCoords = async (lat: number, lng: number, fallbackArea?: string) => {
@@ -99,36 +101,61 @@ export const CheckoutModal: React.FC = () => {
       });
       setIsLocating(false);
       setGpsSuccess(true);
+      setGpsStatusMsg(null);
     };
 
-    const onGpsUnavailable = () => {
+    const handleError = (err: GeolocationPositionError) => {
       setIsLocating(false);
-      // Do NOT overwrite address with inaccurate ISP IP city (e.g. Rabwah)
-      alert(
-        "Is laptop par exact GPS available nahi hai (ya Windows Location OFF hai). Baraye meharbani apna exact gaon/chak likh kar '🔍 Pin Gaon' par click karein, ya Mobile phone par try karein."
-      );
+      if (err.code === err.PERMISSION_DENIED) {
+        setGpsStatusMsg(
+          "Location permission blocked hai. Browser ke address bar (🔒 ya site settings) par tap karke Location 'Allow' karein — Allow karte hi location khud detect ho jayegi."
+        );
+        // Watch permission state so it auto-runs immediately once user allows it
+        if (navigator.permissions?.query) {
+          navigator.permissions
+            .query({ name: "geolocation" as PermissionName })
+            .then((perm) => {
+              perm.onchange = () => {
+                if (perm.state === "granted") {
+                  handleDetectGPS();
+                }
+              };
+            })
+            .catch(() => {});
+        }
+      } else if (err.code === err.TIMEOUT) {
+        setGpsStatusMsg(
+          "GPS signal milne mein zyada waqt lag raha hai. Phone ka Location/GPS ON karein ya apna gaon likh kar '🔍 Pin Gaon' click karein."
+        );
+      } else {
+        setGpsStatusMsg(
+          "Is device par GPS location unavailable hai. Phone Location ON karein ya apna gaon likh kar '🔍 Pin Gaon' click karein."
+        );
+      }
     };
 
+    // Directly invoke getCurrentPosition inside user click so browser shows native Allow prompt
     navigator.geolocation.getCurrentPosition(
       (position) => {
         applyCoords(position.coords.latitude, position.coords.longitude);
       },
       (error) => {
         if (error.code === error.PERMISSION_DENIED) {
-          onGpsUnavailable();
+          handleError(error);
           return;
         }
+        // Fallback to network/cell accuracy with generous 20s timeout
         navigator.geolocation.getCurrentPosition(
           (pos2) => {
             applyCoords(pos2.coords.latitude, pos2.coords.longitude);
           },
-          () => {
-            onGpsUnavailable();
+          (err2) => {
+            handleError(err2);
           },
-          { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 }
+          { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 }
         );
       },
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   };
 
@@ -262,6 +289,12 @@ export const CheckoutModal: React.FC = () => {
                     {isLocating ? "Detecting GPS..." : "📍 Auto-Detect My GPS"}
                   </button>
                 </div>
+
+                {gpsStatusMsg && (
+                  <div className="mb-3 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-medium leading-relaxed">
+                    ⚠️ {gpsStatusMsg}
+                  </div>
+                )}
 
                 <div className="space-y-3">
                   {/* Area / Village / Chak / Town (Auto-filled by GPS or Search exact Gaon/Chak) */}
