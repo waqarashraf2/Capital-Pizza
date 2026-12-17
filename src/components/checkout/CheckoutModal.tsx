@@ -58,30 +58,94 @@ export const CheckoutModal: React.FC = () => {
     }
 
     setIsLocating(true);
+
+    const applyCoords = async (lat: number, lng: number, fallbackArea?: string) => {
+      const fixedLat = Number(lat.toFixed(6));
+      const fixedLng = Number(lng.toFixed(6));
+      setPinCoordinates({ lat: fixedLat, lng: fixedLng });
+      let detectedAddress = deliveryDetails.streetAddress;
+      let detectedArea = fallbackArea || deliveryDetails.area || "Live GPS Location";
+
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${fixedLat}&lon=${fixedLng}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.display_name) {
+            detectedAddress = data.display_name.split(",").slice(0, 4).join(", ");
+          }
+          const addr = data?.address;
+          if (addr) {
+            detectedArea =
+              addr.suburb || addr.town || addr.city || addr.village || detectedArea;
+          }
+        }
+      } catch {
+        // Keep coordinates even if reverse-geocoding fails
+      }
+
+      setDeliveryDetails({
+        latitude: fixedLat,
+        longitude: fixedLng,
+        area: detectedArea,
+        streetAddress: detectedAddress,
+      });
+      setIsLocating(false);
+      setGpsSuccess(true);
+    };
+
+    const fallbackToIpOrCenter = async (reasonMsg: string) => {
+      try {
+        const res = await fetch("https://ipapi.co/json/");
+        if (res.ok) {
+          const ipData = await res.json();
+          if (ipData?.latitude && ipData?.longitude) {
+            await applyCoords(
+              Number(ipData.latitude),
+              Number(ipData.longitude),
+              ipData.city ? `${ipData.city}, ${ipData.region || ""}`.trim() : undefined
+            );
+            return;
+          }
+        }
+      } catch {
+        // Fall through to outlet center
+      }
+      setIsLocating(false);
+      setPinCoordinates(RESTAURANT_INFO.coords);
+      setDeliveryDetails({
+        latitude: RESTAURANT_INFO.coords.lat,
+        longitude: RESTAURANT_INFO.coords.lng,
+      });
+      alert(reasonMsg);
+    };
+
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        const lat = Number(position.coords.latitude.toFixed(6));
-        const lng = Number(position.coords.longitude.toFixed(6));
-        setPinCoordinates({ lat, lng });
-        setDeliveryDetails({
-          latitude: lat,
-          longitude: lng,
-          area: deliveryDetails.area || "Live GPS Location (Naya Lahore / Gojra Area)",
-        });
-        setIsLocating(false);
-        setGpsSuccess(true);
+        applyCoords(position.coords.latitude, position.coords.longitude);
       },
       (error) => {
-        setIsLocating(false);
-        // Fallback to Naya Lahore outlet center
-        setPinCoordinates(RESTAURANT_INFO.coords);
-        setDeliveryDetails({
-          latitude: RESTAURANT_INFO.coords.lat,
-          longitude: RESTAURANT_INFO.coords.lng,
-        });
-        alert("GPS access was denied. Using Naya Lahore center coordinates.");
+        if (error.code === error.PERMISSION_DENIED) {
+          fallbackToIpOrCenter(
+            "Browser location permission is blocked. Click the lock/location icon in Chrome's address bar and Allow Location, then try again."
+          );
+          return;
+        }
+        // Retry with network/Wi-Fi accuracy (much more reliable on Windows laptops)
+        navigator.geolocation.getCurrentPosition(
+          (pos2) => {
+            applyCoords(pos2.coords.latitude, pos2.coords.longitude);
+          },
+          () => {
+            fallbackToIpOrCenter(
+              "Could not detect exact GPS on this device. Using approximate location."
+            );
+          },
+          { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 }
+        );
       },
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
     );
   };
 
