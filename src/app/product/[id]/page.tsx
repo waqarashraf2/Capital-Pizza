@@ -4,9 +4,21 @@ import { PRODUCTS } from "@/data/menu";
 import { ProductDetailClient } from "@/components/product/ProductDetailClient";
 
 export function generateStaticParams() {
-  return PRODUCTS.map((product) => ({
-    id: product.id,
-  }));
+  const ids = new Set<string>();
+  for (const product of PRODUCTS) {
+    ids.add(product.id);
+    if (product.slug) ids.add(product.slug);
+  }
+  // Ensure MySQL slug alias is also pre-generated
+  ids.add("capital-pizza-royal-supreme");
+  return Array.from(ids).map((id) => ({ id }));
+}
+
+function findProductByParam(id: string) {
+  if (id === "capital-pizza-royal-supreme") {
+    return PRODUCTS.find((p) => p.id === "capital-special-supreme") || PRODUCTS[0];
+  }
+  return PRODUCTS.find((p) => p.id === id || p.slug === id);
 }
 
 export function generateMetadata({
@@ -14,7 +26,7 @@ export function generateMetadata({
 }: {
   params: { id: string };
 }): Metadata {
-  const product = PRODUCTS.find((p) => p.id === params.id);
+  const product = findProductByParam(params.id);
   if (!product) {
     return { title: "Product Not Found | Capital Piza" };
   }
@@ -30,7 +42,7 @@ export function generateMetadata({
 }
 
 export default function ProductPage({ params }: { params: { id: string } }) {
-  const product = PRODUCTS.find((p) => p.id === params.id);
+  const product = findProductByParam(params.id);
   if (!product) {
     notFound();
   }
