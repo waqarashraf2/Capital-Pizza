@@ -24,14 +24,15 @@ import { CategoryId } from "@/types";
 import { Flame, Sparkles } from "lucide-react";
 
 export default function HomePage() {
-  const { viewMode, products } = useStore();
+  const { viewMode, products, syncFromBackend } = useStore();
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | "all">("all");
   const [dietaryFilter, setDietaryFilter] = useState<string>("all");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    syncFromBackend();
+  }, [syncFromBackend]);
 
   if (!mounted) {
     return <div className="min-h-screen bg-background" />;
@@ -73,22 +74,7 @@ export default function HomePage() {
               }}
             />
 
-            {/* Exploded-Layers Craft Architecture (Pizza / Burger) */}
-            <ExplodedCraftSection
-              onOrderClick={() => {
-                document.getElementById("menu-section")?.scrollIntoView({ behavior: "smooth" });
-              }}
-            />
-
-            {/* Cinematic Smash Burger Scroll Story (Canvas + MP4 Scrubbing) */}
-            <BurgerScrollStory
-              onOrderBurgers={() => {
-                setSelectedCategory("burgers");
-                document.getElementById("menu-section")?.scrollIntoView({ behavior: "smooth" });
-              }}
-            />
-
-            {/* Main Menu Catalog Section */}
+            {/* Main Menu Catalog Section (Right below Hero/Story for Easy Ordering!) */}
             <section id="menu-section" className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
               {/* Category Filter Pills */}
               <CategoryBar
@@ -162,6 +148,21 @@ export default function HomePage() {
                 ))}
               </div>
             </section>
+
+            {/* Exploded-Layers Craft Architecture */}
+            <ExplodedCraftSection
+              onOrderClick={() => {
+                document.getElementById("menu-section")?.scrollIntoView({ behavior: "smooth" });
+              }}
+            />
+
+            {/* Cinematic Smash Burger Scroll Story (At the very bottom!) */}
+            <BurgerScrollStory
+              onOrderBurgers={() => {
+                setSelectedCategory("burgers");
+                document.getElementById("menu-section")?.scrollIntoView({ behavior: "smooth" });
+              }}
+            />
           </div>
         )}
 

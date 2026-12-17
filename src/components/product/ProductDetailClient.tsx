@@ -9,6 +9,7 @@ import { Footer } from "@/components/navigation/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { CheckoutModal } from "@/components/checkout/CheckoutModal";
 import { PizzaCustomizerModal } from "@/components/customizer/PizzaCustomizerModal";
+import { AdminLoginModal } from "@/components/admin/AdminLoginModal";
 import { ArrowLeft, Flame, ShoppingBag, Sparkles, Clock, Award } from "lucide-react";
 
 interface ProductDetailClientProps {
@@ -133,6 +134,7 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
       <CartDrawer />
       <CheckoutModal />
       <PizzaCustomizerModal />
+      <AdminLoginModal />
     </div>
   );
 };

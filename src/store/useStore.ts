@@ -106,6 +106,7 @@ interface StoreState {
   setActiveTrackingOrderId: (orderId: string | null) => void;
   createOrder: (paymentMethod: "cod" | "card") => Order;
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
+  syncFromBackend: () => Promise<void>;
 
   // Thermal Receipt Modal
   selectedReceiptOrder: Order | null;
@@ -438,6 +439,12 @@ export const useStore = create<StoreState>()(
           orders: state.orders.map((o) => (o.id === orderId ? { ...o, status } : o)),
         }));
 
+        // Persist status change to live Laravel API (strip non-numeric prefix if needed)
+        const numericId = String(orderId).replace(/^db-/, "");
+        if (/^\d+$/.test(numericId)) {
+          apiClient.updateOrderStatus(numericId, status);
+        }
+
         const targetOrder = get().orders.find((o) => o.id === orderId);
         if (!targetOrder) return;
 
@@ -468,6 +475,89 @@ export const useStore = create<StoreState>()(
             "bot",
             orderId
           );
+        }
+      },
+
+      syncFromBackend: async () => {
+        // 1. Fetch live dynamic products from Laravel MySQL API
+        const menuRes = await apiClient.getMenu();
+        const apiProducts = menuRes?.data?.products;
+        const apiCategories = menuRes?.data?.categories;
+        if (Array.isArray(apiProducts) && apiProducts.length > 0) {
+          const catSlugById: Record<number, string> = {};
+          if (Array.isArray(apiCategories)) {
+            for (const c of apiCategories) {
+              catSlugById[c.id] = c.slug;
+            }
+          }
+          const mappedProducts: Product[] = apiProducts.map((p: any) => ({
+            id: p.slug || String(p.id),
+            slug: p.slug || String(p.id),
+            categoryId: (catSlugById[p.category_id] || "pizzas") as Product["categoryId"],
+            name: p.name,
+            description: p.description || "",
+            basePrice: Number(p.base_price) || 0,
+            image: p.image_url || "/pizza-hero.png",
+            calories: Number(p.calories) || 750,
+            isPopular: Boolean(p.is_popular),
+            isChefSpecial: Boolean(p.is_chef_special),
+            isCustomizable: Boolean(p.is_customizable),
+            dietary: p.dietary || "non-veg",
+            inStock: p.in_stock !== false,
+            preparationTimeMins: Number(p.prep_time_minutes) || 15,
+          }));
+          set({ products: mappedProducts });
+        }
+
+        // 2. Fetch live real orders from Laravel MySQL API
+        const ordersRes = await apiClient.getLiveOrders();
+        const apiOrders = ordersRes?.data;
+        if (Array.isArray(apiOrders)) {
+          const mappedOrders: Order[] = apiOrders.map((o: any) => ({
+            id: `db-${o.id}`,
+            orderNumber: o.order_number || `#CP-${o.id}`,
+            items: Array.isArray(o.items)
+              ? o.items.map((it: any, idx: number) => ({
+                  id: `item-${o.id}-${it.id || idx}`,
+                  productId: it.product?.slug || String(it.product_id),
+                  productName: it.product?.name || "Capital Piza Item",
+                  image: it.product?.image_url || "/pizza-hero.png",
+                  quantity: Number(it.quantity) || 1,
+                  unitPrice: Number(it.unit_price) || 0,
+                  totalPrice: Number(it.total_price) || 0,
+                }))
+              : [],
+            subtotal: Number(o.subtotal) || 0,
+            tax: Number(o.tax) || 0,
+            deliveryFee: Number(o.delivery_fee) || 0,
+            discount: Number(o.discount) || 0,
+            totalAmount: Number(o.total_amount) || 0,
+            status: (o.status || "received") as OrderStatus,
+            orderType: o.order_type || "delivery",
+            deliveryDetails: {
+              customerName: o.customer_name || "Customer",
+              phone: o.customer_phone || "",
+              email: o.customer_email || "",
+              address: o.delivery_address || "",
+              area: o.delivery_area || "",
+              latitude: Number(o.latitude) || 31.2584,
+              longitude: Number(o.longitude) || 72.8837,
+              deliveryNotes: o.special_instructions || "",
+            },
+            paymentMethod: o.payment_method === "card" ? "card" : "cod",
+            isPaid: Boolean(o.is_paid),
+            createdAt: o.created_at || new Date().toISOString(),
+            estimatedDeliveryTime: "25 mins",
+            riderName: o.rider_name || "Muhammad Rizwan",
+            riderPhone: o.rider_phone || "+92 302-7894561",
+          }));
+
+          // Show real DB orders first (plus any unsynced local orders not in DB yet)
+          const existingNumbers = new Set(mappedOrders.map((m) => m.orderNumber));
+          const localOnly = get().orders.filter(
+            (lo) => !lo.id.startsWith("db-") && !existingNumbers.has(lo.orderNumber)
+          );
+          set({ orders: [...mappedOrders, ...localOnly] });
         }
       },
 

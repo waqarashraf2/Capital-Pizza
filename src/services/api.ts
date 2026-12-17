@@ -59,4 +59,31 @@ export const apiClient = {
       return null;
     }
   },
+
+  async getLiveOrders() {
+    try {
+      const res = await fetch(`${API_BASE}/admin/orders/live-kds`, {
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw new Error("Failed to fetch live orders");
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async updateOrderStatus(orderId: string | number, status: string) {
+    try {
+      const res = await fetch(`${API_BASE}/admin/orders/${orderId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (!res.ok) throw new Error("Failed to update order status");
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
 };

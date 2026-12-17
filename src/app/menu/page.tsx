@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import HomePage from "@/app/page";
+import { MenuPageClient } from "@/components/menu/MenuPageClient";
 
 export const metadata: Metadata = {
   title: "Artisan Menu | Capital Piza — Adda Naya Lahore, Gojra",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function MenuPage() {
-  return <HomePage />;
+  return <MenuPageClient />;
 }

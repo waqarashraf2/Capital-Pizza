@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import HomePage from "@/app/page";
+import { AdminPageClient } from "@/components/admin/AdminPageClient";
 
 export const metadata: Metadata = {
   title: "Admin & POS Portal | Capital Piza",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminPage() {
-  return <HomePage />;
+  return <AdminPageClient />;
 }

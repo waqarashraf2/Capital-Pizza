@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import HomePage from "@/app/page";
+import { TrackPageClient } from "@/components/tracking/TrackPageClient";
 
 export const metadata: Metadata = {
   title: "Track Your Order | Capital Piza Live Kitchen & Rider Status",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function TrackPage() {
-  return <HomePage />;
+  return <TrackPageClient />;
 }
