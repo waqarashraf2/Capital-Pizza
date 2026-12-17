@@ -8,6 +8,7 @@ import { OrderTrackingView } from "@/components/tracking/OrderTrackingView";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { CheckoutModal } from "@/components/checkout/CheckoutModal";
 import { AdminLoginModal } from "@/components/admin/AdminLoginModal";
+import { ThermalReceiptModal } from "@/components/pos/ThermalReceiptModal";
 
 export const TrackPageClient: React.FC = () => {
   const { syncFromBackend } = useStore();
@@ -32,6 +33,7 @@ export const TrackPageClient: React.FC = () => {
       <CartDrawer />
       <CheckoutModal />
       <AdminLoginModal />
+      <ThermalReceiptModal />
     </div>
   );
 };

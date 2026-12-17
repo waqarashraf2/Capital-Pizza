@@ -357,7 +357,7 @@ export const useStore = create<StoreState>()(
       setIsCheckoutModalOpen: (open) => set({ isCheckoutModalOpen: open }),
 
       // Orders
-      orders: INITIAL_ORDERS,
+      orders: [],
       activeTrackingOrderId: "ord-cp-101",
       setActiveTrackingOrderId: (orderId) => set({ activeTrackingOrderId: orderId }),
 
@@ -636,7 +636,7 @@ export const useStore = create<StoreState>()(
       },
     }),
     {
-      name: "capital-pizza-store-v4",
+      name: "capital-pizza-store-v5",
       partialize: (state) => ({
         cart: state.cart,
         orderType: state.orderType,
