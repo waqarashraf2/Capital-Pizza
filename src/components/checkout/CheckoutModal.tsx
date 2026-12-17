@@ -63,7 +63,7 @@ export const CheckoutModal: React.FC = () => {
       const fixedLat = Number(lat.toFixed(6));
       const fixedLng = Number(lng.toFixed(6));
       setPinCoordinates({ lat: fixedLat, lng: fixedLng });
-      let detectedAddress = deliveryDetails.streetAddress;
+      let detectedAddress = deliveryDetails.address;
       let detectedArea = fallbackArea || deliveryDetails.area || "Live GPS Location";
 
       try {
@@ -89,7 +89,7 @@ export const CheckoutModal: React.FC = () => {
         latitude: fixedLat,
         longitude: fixedLng,
         area: detectedArea,
-        streetAddress: detectedAddress,
+        address: detectedAddress,
       });
       setIsLocating(false);
       setGpsSuccess(true);
