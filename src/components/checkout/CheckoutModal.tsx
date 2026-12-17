@@ -68,7 +68,7 @@ export const CheckoutModal: React.FC = () => {
 
       try {
         const res = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${fixedLat}&lon=${fixedLng}`
+          `https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&lat=${fixedLat}&lon=${fixedLng}`
         );
         if (res.ok) {
           const data = await res.json();
@@ -78,7 +78,13 @@ export const CheckoutModal: React.FC = () => {
           const addr = data?.address;
           if (addr) {
             detectedArea =
-              addr.suburb || addr.town || addr.city || addr.village || detectedArea;
+              addr.hamlet ||
+              addr.village ||
+              addr.neighbourhood ||
+              addr.suburb ||
+              addr.town ||
+              addr.city ||
+              detectedArea;
           }
         }
       } catch {
@@ -299,19 +305,48 @@ export const CheckoutModal: React.FC = () => {
                 </div>
 
                 <div className="space-y-3">
-                  {/* Area / Village / Chak / Town (Auto-filled by GPS or typed freely) */}
+                  {/* Area / Village / Chak / Town (Auto-filled by GPS or Search exact Gaon/Chak) */}
                   <div>
                     <label className="text-[11px] text-cream-dark block mb-1">
                       Town / Village / Chak / Area (آپ کا گاؤں، چک یا ایریا — خودکار یا خود لکھیں)
                     </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Auto-filled from GPS or type your village / chak / area..."
-                      value={deliveryDetails.area}
-                      onChange={(e) => setDeliveryDetails({ area: e.target.value })}
-                      className="w-full px-3.5 py-2 text-xs bg-surface border border-surface-border rounded-xl text-cream focus:outline-none focus:border-primary"
-                    />
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        required
+                        placeholder="Type your exact gaon / chak (e.g. Chak Chattha, Chak 86 RB)..."
+                        value={deliveryDetails.area}
+                        onChange={(e) => setDeliveryDetails({ area: e.target.value })}
+                        className="flex-1 px-3.5 py-2 text-xs bg-surface border border-surface-border rounded-xl text-cream focus:outline-none focus:border-primary"
+                      />
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!deliveryDetails.area.trim()) return;
+                          setIsLocating(true);
+                          try {
+                            const q = encodeURIComponent(`${deliveryDetails.area}, Punjab, Pakistan`);
+                            const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pk&q=${q}`);
+                            const list = await r.json();
+                            if (Array.isArray(list) && list[0]) {
+                              const lat = Number(Number(list[0].lat).toFixed(6));
+                              const lng = Number(Number(list[0].lon).toFixed(6));
+                              setPinCoordinates({ lat, lng });
+                              setDeliveryDetails({
+                                latitude: lat,
+                                longitude: lng,
+                                address: list[0].display_name.split(",").slice(0, 4).join(", "),
+                              });
+                              setGpsSuccess(true);
+                            }
+                          } catch {}
+                          setIsLocating(false);
+                        }}
+                        className="px-3 py-2 rounded-xl bg-surface-light hover:bg-primary hover:text-white border border-surface-border text-cream text-xs font-bold whitespace-nowrap transition"
+                      >
+                        🔍 Pin Gaon
+                      </button>
+                    </div>
                   </div>
 
                   {/* Exact House Address */}
