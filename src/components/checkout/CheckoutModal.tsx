@@ -281,22 +281,25 @@ export const CheckoutModal: React.FC = () => {
                 </div>
 
                 <div className="space-y-3">
-                  {/* Select Area / Chowk */}
+                  {/* Area / Village / Chak / Town (Type any or pick suggestion) */}
                   <div>
                     <label className="text-[11px] text-cream-dark block mb-1">
-                      Select Town / Mohallah in Naya Lahore
+                      Town / Village / Chak / Mohallah (اپنا گاؤں، چک یا محلہ لکھیں یا منتخب کریں)
                     </label>
-                    <select
+                    <input
+                      type="text"
+                      required
+                      list="capital-piza-areas"
+                      placeholder="e.g. Chak 86 RB, Main Adda Naya Lahore, Gojra Road, or type your village..."
                       value={deliveryDetails.area}
                       onChange={(e) => setDeliveryDetails({ area: e.target.value })}
                       className="w-full px-3.5 py-2 text-xs bg-surface border border-surface-border rounded-xl text-cream focus:outline-none focus:border-primary"
-                    >
+                    />
+                    <datalist id="capital-piza-areas">
                       {DELIVERY_AREAS.map((area) => (
-                        <option key={area} value={area}>
-                          {area}
-                        </option>
+                        <option key={area} value={area} />
                       ))}
-                    </select>
+                    </datalist>
                   </div>
 
                   {/* Exact House Address */}
