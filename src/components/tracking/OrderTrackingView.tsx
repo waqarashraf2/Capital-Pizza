@@ -36,42 +36,51 @@ const STAGES: {
 export const OrderTrackingView: React.FC = () => {
   const {
     orders,
+    myOrderNumbers,
     activeTrackingOrderId,
     setActiveTrackingOrderId,
     openReceiptModal,
-    syncFromBackend,
+    syncMyOrders,
+    lookupOrderByNumberAndPhone,
   } = useStore();
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [orderInput, setOrderInput] = useState("");
+  const [phoneInput, setPhoneInput] = useState("");
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [lookingUp, setLookingUp] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Auto-refresh live order status from MySQL every 15s
+  // Auto-refresh ONLY this customer's own verified orders every 15s
   useEffect(() => {
-    syncFromBackend();
-    const timer = setInterval(() => syncFromBackend(), 15000);
+    syncMyOrders();
+    const timer = setInterval(() => syncMyOrders(), 15000);
     return () => clearInterval(timer);
-  }, [syncFromBackend]);
+  }, [syncMyOrders]);
 
   const handleManualRefresh = async () => {
     setRefreshing(true);
-    await syncFromBackend();
+    await syncMyOrders();
     setTimeout(() => setRefreshing(false), 500);
   };
 
-  // Filter real orders by Order Number, Customer Name, Phone, or Area
-  const q = searchQuery.trim().toLowerCase();
-  const filteredOrders = q
-    ? orders.filter(
-        (o) =>
-          o.orderNumber.toLowerCase().includes(q) ||
-          o.deliveryDetails.customerName.toLowerCase().includes(q) ||
-          o.deliveryDetails.phone.toLowerCase().includes(q) ||
-          o.deliveryDetails.area.toLowerCase().includes(q)
-      )
-    : orders;
+  const handleVerifyLookup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLookupError(null);
+    setLookingUp(true);
+    const res = await lookupOrderByNumberAndPhone(orderInput, phoneInput);
+    setLookingUp(false);
+    if (!res.ok) {
+      setLookupError(res.error || "Order verify nahi ho saka.");
+    } else {
+      setOrderInput("");
+      setPhoneInput("");
+    }
+  };
 
+  // STRICT PRIVACY: Show ONLY orders placed from THIS device or verified by Order # + Mobile Number
+  const myOrders = orders.filter((o) => myOrderNumbers.includes(o.orderNumber));
   const activeOrder =
-    filteredOrders.find((o) => o.id === activeTrackingOrderId) || filteredOrders[0];
+    myOrders.find((o) => o.id === activeTrackingOrderId) || myOrders[0];
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 sm:py-10 space-y-6">
@@ -83,33 +92,63 @@ export const OrderTrackingView: React.FC = () => {
               Track Your Order
             </h1>
             <p className="text-xs text-cream-dark mt-0.5">
-              Enter your Order Number, Name, or Mobile Number to see live kitchen & rider status ({orders.length} live order{orders.length === 1 ? "" : "s"}).
+              Sirf aapke apne orders is device par private show hote hain ({myOrders.length} order{myOrders.length === 1 ? "" : "s"}). Doosri device se track karne ke liye Order # aur Mobile Number verify karein.
             </p>
           </div>
+          {myOrders.length > 0 && (
+            <button
+              onClick={handleManualRefresh}
+              className="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-surface-light hover:bg-primary hover:text-white border border-surface-border text-cream text-xs font-bold flex items-center gap-1.5 transition"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
+              <span>Refresh Live Status</span>
+            </button>
+          )}
+        </div>
+
+        {/* Verified Private Order Lookup Form (Order # + Phone) */}
+        <form onSubmit={handleVerifyLookup} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div className="sm:col-span-5 relative">
+            <Search className="w-4 h-4 text-cream-dark absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              required
+              placeholder="Order Number (e.g. #CC-9822)"
+              value={orderInput}
+              onChange={(e) => setOrderInput(e.target.value)}
+              className="w-full pl-10 pr-3 py-2.5 text-xs bg-background border border-surface-border rounded-xl text-cream focus:outline-none focus:border-primary"
+            />
+          </div>
+          <div className="sm:col-span-5 relative">
+            <Phone className="w-4 h-4 text-cream-dark absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="tel"
+              required
+              placeholder="Your Mobile Number (e.g. 0300-8645123)"
+              value={phoneInput}
+              onChange={(e) => setPhoneInput(e.target.value)}
+              className="w-full pl-10 pr-3 py-2.5 text-xs bg-background border border-surface-border rounded-xl text-cream focus:outline-none focus:border-primary font-mono"
+            />
+          </div>
           <button
-            onClick={handleManualRefresh}
-            className="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-surface-light hover:bg-primary hover:text-white border border-surface-border text-cream text-xs font-bold flex items-center gap-1.5 transition"
+            type="submit"
+            disabled={lookingUp}
+            className="sm:col-span-2 py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-glow transition active:scale-95 disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
-            <span>Refresh Live Status</span>
+            {lookingUp ? "Verifying..." : "Verify & Track"}
           </button>
-        </div>
+        </form>
 
-        <div className="relative">
-          <Search className="w-4 h-4 text-cream-dark absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Search by Order # (e.g. #CC-9822), your name, phone number, or gaon..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-background border border-surface-border rounded-2xl text-cream focus:outline-none focus:border-primary"
-          />
-        </div>
+        {lookupError && (
+          <div className="px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+            ⚠️ {lookupError}
+          </div>
+        )}
 
-        {/* All Real Orders Switcher */}
-        {filteredOrders.length > 0 && (
+        {/* This Device's Own Orders Switcher */}
+        {myOrders.length > 0 && (
           <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-            {filteredOrders.map((ord) => {
+            {myOrders.map((ord) => {
               const isSelected = activeOrder?.id === ord.id;
               return (
                 <button
@@ -142,12 +181,10 @@ export const OrderTrackingView: React.FC = () => {
             <ShoppingBag className="w-7 h-7" />
           </div>
           <h2 className="text-xl font-black font-display text-cream">
-            {q ? "No Matching Order Found" : "No Orders Yet"}
+            Is Device Par Koi Order Nahi Mila
           </h2>
           <p className="text-xs sm:text-sm text-cream-dark max-w-md mx-auto">
-            {q
-              ? `We couldn't find an order matching "${searchQuery}". Try another order number or phone number.`
-              : "You haven't placed an order yet. Browse our fresh stone-oven menu to place your first order!"}
+            Aapki privacy ke liye sirf aapke apne orders hi yahan dikhte hain. Naya order place karein, ya upar apna <b>Order Number + Mobile Number</b> verify karke track karein.
           </p>
           <Link
             href="/menu"

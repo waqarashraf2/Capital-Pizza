@@ -102,11 +102,19 @@ interface StoreState {
 
   // Orders & Tracking
   orders: Order[];
+  myOrderNumbers: string[];
   activeTrackingOrderId: string | null;
   setActiveTrackingOrderId: (orderId: string | null) => void;
   createOrder: (paymentMethod: "cod" | "card") => Order;
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
   syncFromBackend: () => Promise<void>;
+  syncPublicMenu: () => Promise<void>;
+  syncAdminOrders: () => Promise<void>;
+  syncMyOrders: () => Promise<void>;
+  lookupOrderByNumberAndPhone: (
+    orderNumber: string,
+    phone: string
+  ) => Promise<{ ok: boolean; error?: string }>;
 
   // Thermal Receipt Modal
   selectedReceiptOrder: Order | null;
@@ -358,7 +366,8 @@ export const useStore = create<StoreState>()(
 
       // Orders
       orders: [],
-      activeTrackingOrderId: "ord-cp-101",
+      myOrderNumbers: [],
+      activeTrackingOrderId: null,
       setActiveTrackingOrderId: (orderId) => set({ activeTrackingOrderId: orderId }),
 
       createOrder: (paymentMethod) => {
@@ -412,24 +421,54 @@ export const useStore = create<StoreState>()(
           orderId
         );
 
-        // Sync with Laravel 11 Backend API
-        apiClient.createOrder({
-          order_type: newOrder.orderType,
-          payment_method: newOrder.paymentMethod,
-          customer: {
-            name: newOrder.deliveryDetails.customerName,
-            phone: newOrder.deliveryDetails.phone,
-            email: newOrder.deliveryDetails.email,
-            address: newOrder.deliveryDetails.address,
-            area: newOrder.deliveryDetails.area,
-          },
-          items: newOrder.items.map((it) => ({
-            product_id: it.productId,
-            quantity: it.quantity,
-            unit_price: it.unitPrice,
-            customization: it.customization,
-          })),
-        });
+        // Track this order as belonging to THIS customer's device
+        set((state) => ({
+          myOrderNumbers: Array.from(new Set([newOrder.orderNumber, ...state.myOrderNumbers])),
+        }));
+
+        // Sync with Laravel Backend API & bind real MySQL order_number to this device
+        apiClient
+          .createOrder({
+            order_type: newOrder.orderType,
+            payment_method: newOrder.paymentMethod,
+            customer: {
+              name: newOrder.deliveryDetails.customerName,
+              phone: newOrder.deliveryDetails.phone,
+              email: newOrder.deliveryDetails.email,
+              address: newOrder.deliveryDetails.address,
+              area: newOrder.deliveryDetails.area,
+              latitude: newOrder.deliveryDetails.latitude,
+              longitude: newOrder.deliveryDetails.longitude,
+            },
+            items: newOrder.items.map((it) => ({
+              product_id: it.productId,
+              quantity: it.quantity,
+              unit_price: it.unitPrice,
+              customization: it.customization,
+            })),
+          })
+          .then((res) => {
+            const dbOrder = res?.data;
+            if (dbOrder?.order_number) {
+              set((state) => ({
+                orders: state.orders.map((o) =>
+                  o.id === orderId
+                    ? { ...o, id: `db-${dbOrder.id}`, orderNumber: dbOrder.order_number }
+                    : o
+                ),
+                activeTrackingOrderId:
+                  state.activeTrackingOrderId === orderId
+                    ? `db-${dbOrder.id}`
+                    : state.activeTrackingOrderId,
+                myOrderNumbers: Array.from(
+                  new Set([
+                    dbOrder.order_number,
+                    ...state.myOrderNumbers.filter((n) => n !== newOrder.orderNumber),
+                  ])
+                ),
+              }));
+            }
+          });
 
         return newOrder;
       },
@@ -479,7 +518,11 @@ export const useStore = create<StoreState>()(
       },
 
       syncFromBackend: async () => {
-        // 1. Fetch live dynamic products from Laravel MySQL API
+        // Default public sync ONLY fetches menu (never leaks other customers' orders!)
+        await get().syncPublicMenu();
+      },
+
+      syncPublicMenu: async () => {
         const menuRes = await apiClient.getMenu();
         const apiProducts = menuRes?.data?.products;
         const apiCategories = menuRes?.data?.categories;
@@ -508,8 +551,9 @@ export const useStore = create<StoreState>()(
           }));
           set({ products: mappedProducts });
         }
+      },
 
-        // 2. Fetch live real orders from Laravel MySQL API
+      syncAdminOrders: async () => {
         const ordersRes = await apiClient.getLiveOrders();
         const apiOrders = ordersRes?.data;
         if (Array.isArray(apiOrders)) {
@@ -518,7 +562,7 @@ export const useStore = create<StoreState>()(
             orderNumber: o.order_number || `#CP-${o.id}`,
             items: Array.isArray(o.items)
               ? o.items.map((it: any, idx: number) => ({
-                  id: `item-${o.id}-${it.id || idx}`,
+                  cartItemId: `item-${o.id}-${it.id || idx}`,
                   product: {
                     id: it.product?.slug || String(it.product_id || idx),
                     slug: it.product?.slug || String(it.product_id || idx),
@@ -555,7 +599,6 @@ export const useStore = create<StoreState>()(
               area: o.delivery_area || "",
               latitude: Number(o.latitude) || 31.2584,
               longitude: Number(o.longitude) || 72.8837,
-              deliveryNotes: o.special_instructions || "",
             },
             paymentMethod: o.payment_method === "card" ? "card" : "cod",
             isPaid: Boolean(o.is_paid),
@@ -565,13 +608,104 @@ export const useStore = create<StoreState>()(
             riderPhone: o.rider_phone || "+92 302-7894561",
           }));
 
-          // Show real DB orders first (plus any unsynced local orders not in DB yet)
           const existingNumbers = new Set(mappedOrders.map((m) => m.orderNumber));
           const localOnly = get().orders.filter(
             (lo) => !lo.id.startsWith("db-") && !existingNumbers.has(lo.orderNumber)
           );
           set({ orders: [...mappedOrders, ...localOnly] });
         }
+      },
+
+      syncMyOrders: async () => {
+        const myNums = get().myOrderNumbers;
+        if (!myNums.length) return;
+        const fetched: Order[] = [];
+        for (const num of myNums) {
+          const res = await apiClient.trackOrder(num);
+          const o = res?.data;
+          if (!o) continue;
+          fetched.push({
+            id: `db-${o.id}`,
+            orderNumber: o.order_number || num,
+            items: Array.isArray(o.items)
+              ? o.items.map((it: any, idx: number) => ({
+                  cartItemId: `item-${o.id}-${it.id || idx}`,
+                  product: {
+                    id: it.product?.slug || String(it.product_id || idx),
+                    slug: it.product?.slug || String(it.product_id || idx),
+                    categoryId: "pizzas" as Product["categoryId"],
+                    name: it.product?.name || "Capital Piza Item",
+                    description: it.product?.description || "",
+                    basePrice: Number(it.unit_price) || 0,
+                    image: it.product?.image_url || "/pizza-hero.png",
+                    calories: Number(it.product?.calories) || 750,
+                    isPopular: false,
+                    isChefSpecial: false,
+                    isCustomizable: false,
+                    dietary: (it.product?.dietary || "non-veg") as Product["dietary"],
+                    inStock: true,
+                    preparationTimeMins: 15,
+                  },
+                  quantity: Number(it.quantity) || 1,
+                  unitPrice: Number(it.unit_price) || 0,
+                  totalPrice: Number(it.total_price) || 0,
+                }))
+              : [],
+            subtotal: Number(o.subtotal) || 0,
+            tax: Number(o.tax) || 0,
+            deliveryFee: Number(o.delivery_fee) || 0,
+            discount: Number(o.discount) || 0,
+            totalAmount: Number(o.total_amount) || 0,
+            status: (o.status || "received") as OrderStatus,
+            orderType: o.order_type || "delivery",
+            deliveryDetails: {
+              customerName: o.customer_name || "Customer",
+              phone: o.customer_phone || "",
+              email: o.customer_email || "",
+              address: o.delivery_address || "",
+              area: o.delivery_area || "",
+              latitude: Number(o.latitude) || 31.2584,
+              longitude: Number(o.longitude) || 72.8837,
+            },
+            paymentMethod: o.payment_method === "card" ? "card" : "cod",
+            isPaid: Boolean(o.is_paid),
+            createdAt: o.created_at || new Date().toISOString(),
+            estimatedDeliveryTime: "25 mins",
+            riderName: o.rider_name || "Muhammad Rizwan",
+            riderPhone: o.rider_phone || "+92 302-7894561",
+          });
+        }
+        if (fetched.length > 0) {
+          const fetchedNums = new Set(fetched.map((f) => f.orderNumber));
+          const otherLocal = get().orders.filter(
+            (lo) => myNums.includes(lo.orderNumber) && !fetchedNums.has(lo.orderNumber)
+          );
+          set({ orders: [...fetched, ...otherLocal] });
+        }
+      },
+
+      lookupOrderByNumberAndPhone: async (orderNumber, phone) => {
+        const cleanOrder = orderNumber.trim();
+        const digitsInput = phone.replace(/\D/g, "").slice(-10);
+        if (!cleanOrder || digitsInput.length < 7) {
+          return { ok: false, error: "Order Number aur apna Mobile Number dono darj karein." };
+        }
+        const res = await apiClient.trackOrder(cleanOrder);
+        const o = res?.data;
+        if (!o) {
+          return { ok: false, error: `Order "${cleanOrder}" nahi mila. Order Number dobara check karein.` };
+        }
+        const digitsDb = String(o.customer_phone || "").replace(/\D/g, "").slice(-10);
+        if (!digitsDb || digitsDb.slice(-7) !== digitsInput.slice(-7)) {
+          return { ok: false, error: "Mobile Number is Order Number ke saath match nahi karta." };
+        }
+        const realNum = o.order_number || cleanOrder;
+        set((state) => ({
+          myOrderNumbers: Array.from(new Set([realNum, ...state.myOrderNumbers])),
+          activeTrackingOrderId: `db-${o.id}`,
+        }));
+        await get().syncMyOrders();
+        return { ok: true };
       },
 
       // Receipts
@@ -636,7 +770,7 @@ export const useStore = create<StoreState>()(
       },
     }),
     {
-      name: "capital-pizza-store-v5",
+      name: "capital-pizza-store-v6",
       partialize: (state) => ({
         cart: state.cart,
         orderType: state.orderType,
@@ -644,6 +778,7 @@ export const useStore = create<StoreState>()(
         couponDiscount: state.couponDiscount,
         deliveryDetails: state.deliveryDetails,
         orders: state.orders,
+        myOrderNumbers: state.myOrderNumbers,
         ingredients: state.ingredients,
         products: state.products,
         whatsAppMessages: state.whatsAppMessages,

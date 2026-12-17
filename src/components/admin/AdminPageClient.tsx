@@ -13,16 +13,22 @@ export const AdminPageClient: React.FC = () => {
   const {
     isAdminLoggedIn,
     setIsAdminLoginModalOpen,
-    syncFromBackend,
+    syncPublicMenu,
+    syncAdminOrders,
   } = useStore();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    syncFromBackend();
-    const timer = setInterval(() => syncFromBackend(), 15000);
+    syncPublicMenu();
+  }, [syncPublicMenu]);
+
+  useEffect(() => {
+    if (!mounted || !isAdminLoggedIn) return;
+    syncAdminOrders();
+    const timer = setInterval(() => syncAdminOrders(), 15000);
     return () => clearInterval(timer);
-  }, [syncFromBackend]);
+  }, [mounted, isAdminLoggedIn, syncAdminOrders]);
 
   useEffect(() => {
     if (mounted && !isAdminLoggedIn) {

@@ -11,13 +11,13 @@ import { AdminLoginModal } from "@/components/admin/AdminLoginModal";
 import { ThermalReceiptModal } from "@/components/pos/ThermalReceiptModal";
 
 export const TrackPageClient: React.FC = () => {
-  const { syncFromBackend } = useStore();
+  const { syncMyOrders } = useStore();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    syncFromBackend();
-  }, [syncFromBackend]);
+    syncMyOrders();
+  }, [syncMyOrders]);
 
   if (!mounted) {
     return <div className="min-h-screen bg-background" />;

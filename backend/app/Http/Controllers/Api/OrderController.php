@@ -72,10 +72,10 @@ class OrderController extends Controller
                 'customer_email' => $validated['customer']['email'] ?? null,
                 'delivery_address' => $validated['customer']['address'],
                 'delivery_area' => $validated['customer']['area'] ?? 'Downtown',
-                'latitude' => 40.7128,
-                'longitude' => -74.0060,
-                'rider_name' => 'Marcus Brody',
-                'rider_phone' => '+1 (555) 987-6543',
+                'latitude' => $validated['customer']['latitude'] ?? 31.2584,
+                'longitude' => $validated['customer']['longitude'] ?? 72.8837,
+                'rider_name' => 'Muhammad Rizwan',
+                'rider_phone' => '+92 302-7894561',
             ]);
 
             foreach ($orderItemsData as $itemData) {
@@ -110,9 +110,11 @@ class OrderController extends Controller
 
     public function track(string $id): JsonResponse
     {
+        $clean = ltrim(trim($id), '#');
         $order = Order::with('items.product', 'items.customization')
-            ->where('id', $id)
+            ->where('id', $clean)
             ->orWhere('order_number', $id)
+            ->orWhere('order_number', '#' . $clean)
             ->firstOrFail();
 
         return response()->json([

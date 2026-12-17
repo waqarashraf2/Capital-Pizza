@@ -38,7 +38,10 @@ export const apiClient = {
 
   async trackOrder(orderId: string) {
     try {
-      const res = await fetch(`${API_BASE}/orders/track/${orderId}`);
+      const res = await fetch(
+        `${API_BASE}/orders/track/${encodeURIComponent(orderId)}`,
+        { cache: "no-store", headers: { Accept: "application/json" } }
+      );
       if (!res.ok) throw new Error("Failed to track order");
       return await res.json();
     } catch {
