@@ -636,7 +636,7 @@ export const useStore = create<StoreState>()(
       },
     }),
     {
-      name: "capital-pizza-store-v3",
+      name: "capital-pizza-store-v4",
       partialize: (state) => ({
         cart: state.cart,
         orderType: state.orderType,
