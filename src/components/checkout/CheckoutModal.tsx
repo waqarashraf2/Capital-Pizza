@@ -95,30 +95,52 @@ export const CheckoutModal: React.FC = () => {
       setGpsSuccess(true);
     };
 
-    const fallbackToIpOrCenter = async (reasonMsg: string) => {
-      try {
-        const res = await fetch("https://ipapi.co/json/");
-        if (res.ok) {
-          const ipData = await res.json();
-          if (ipData?.latitude && ipData?.longitude) {
-            await applyCoords(
-              Number(ipData.latitude),
-              Number(ipData.longitude),
-              ipData.city ? `${ipData.city}, ${ipData.region || ""}`.trim() : undefined
-            );
+    const fallbackToIpOrCenter = async () => {
+      const ipEndpoints = [
+        async () => {
+          const r = await fetch("https://ipwho.is/");
+          const d = await r.json();
+          if (d?.success && d.latitude && d.longitude) {
+            return { lat: Number(d.latitude), lng: Number(d.longitude), area: [d.city, d.region].filter(Boolean).join(", ") };
+          }
+          return null;
+        },
+        async () => {
+          const r = await fetch("https://get.geojs.io/v1/ip/geo.json");
+          const d = await r.json();
+          if (d?.latitude && d.longitude) {
+            return { lat: Number(d.latitude), lng: Number(d.longitude), area: [d.city, d.region].filter(Boolean).join(", ") };
+          }
+          return null;
+        },
+        async () => {
+          const r = await fetch("https://ipapi.co/json/");
+          const d = await r.json();
+          if (d?.latitude && d.longitude) {
+            return { lat: Number(d.latitude), lng: Number(d.longitude), area: [d.city, d.region].filter(Boolean).join(", ") };
+          }
+          return null;
+        },
+      ];
+
+      for (const tryFetch of ipEndpoints) {
+        try {
+          const found = await tryFetch();
+          if (found) {
+            await applyCoords(found.lat, found.lng, found.area || undefined);
             return;
           }
+        } catch {
+          // Try next provider
         }
-      } catch {
-        // Fall through to outlet center
       }
+
       setIsLocating(false);
       setPinCoordinates(RESTAURANT_INFO.coords);
       setDeliveryDetails({
         latitude: RESTAURANT_INFO.coords.lat,
         longitude: RESTAURANT_INFO.coords.lng,
       });
-      alert(reasonMsg);
     };
 
     navigator.geolocation.getCurrentPosition(
@@ -127,9 +149,7 @@ export const CheckoutModal: React.FC = () => {
       },
       (error) => {
         if (error.code === error.PERMISSION_DENIED) {
-          fallbackToIpOrCenter(
-            "Browser location permission is blocked. Click the lock/location icon in Chrome's address bar and Allow Location, then try again."
-          );
+          fallbackToIpOrCenter();
           return;
         }
         // Retry with network/Wi-Fi accuracy (much more reliable on Windows laptops)
@@ -138,9 +158,7 @@ export const CheckoutModal: React.FC = () => {
             applyCoords(pos2.coords.latitude, pos2.coords.longitude);
           },
           () => {
-            fallbackToIpOrCenter(
-              "Could not detect exact GPS on this device. Using approximate location."
-            );
+            fallbackToIpOrCenter();
           },
           { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 }
         );
