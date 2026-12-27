@@ -4,7 +4,7 @@ import { PRODUCTS } from "@/data/menu";
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://capitalpiza.com";
 
-  const staticRoutes = ["", "/menu", "/deals", "/order", "/track"].map(
+  const staticRoutes = ["", "/menu", "/deals", "/order", "/track", "/account"].map(
     (route) => ({
       url: `${baseUrl}${route}/`,
       lastModified: new Date(),

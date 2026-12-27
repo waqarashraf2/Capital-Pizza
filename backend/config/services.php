@@ -35,4 +35,21 @@ return [
         ],
     ],
 
+    // Capital Piza: Google Sign-In (OAuth Client ID from Google Cloud Console)
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+    ],
+
+    // Capital Piza: AI assistant (key stays on the server, never sent to browsers)
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-2.0-flash'),
+    ],
+
+    // Capital Piza: first admin account is created on first login with these credentials
+    'admin' => [
+        'email' => env('ADMIN_EMAIL'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
 ];

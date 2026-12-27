@@ -41,12 +41,28 @@ interface StoreState {
   // Admin Authentication & Tabs
   isAdminLoggedIn: boolean;
   adminUser: AdminUser | null;
+  adminToken: string | null;
   activeAdminTab: AdminTab;
   setActiveAdminTab: (tab: AdminTab) => void;
   adminLogin: (email: string, pass: string) => { success: boolean; message: string };
   adminLogout: () => void;
   isAdminLoginModalOpen: boolean;
   setIsAdminLoginModalOpen: (open: boolean) => void;
+
+  // Customer Account Auth (Mobile Number / Email / Google)
+  customerUser: { id: number; name: string; email?: string | null; phone?: string | null; role: string } | null;
+  authToken: string | null;
+  registerCustomer: (payload: {
+    name: string;
+    phone?: string;
+    email?: string;
+    password: string;
+  }) => Promise<{ ok: boolean; message?: string }>;
+  loginCustomer: (
+    identifier: string,
+    password: string
+  ) => Promise<{ ok: boolean; message?: string }>;
+  logoutCustomer: () => void;
 
   // Products & Real-Time Stock
   products: Product[];
@@ -150,10 +166,56 @@ export const useStore = create<StoreState>()(
       // Admin State
       isAdminLoggedIn: false,
       adminUser: null,
+      adminToken: null,
       activeAdminTab: "overview",
       setActiveAdminTab: (tab) => set({ activeAdminTab: tab }),
       isAdminLoginModalOpen: false,
       setIsAdminLoginModalOpen: (open) => set({ isAdminLoginModalOpen: open }),
+
+      // Customer Account Auth
+      customerUser: null,
+      authToken: null,
+      registerCustomer: async (payload) => {
+        const res = await apiClient.register(payload);
+        if (res?.status === "success" && res.token && res.user) {
+          set((state) => ({
+            authToken: res.token,
+            customerUser: res.user,
+            deliveryDetails: {
+              ...state.deliveryDetails,
+              customerName: res.user.name || state.deliveryDetails.customerName,
+              phone: res.user.phone || state.deliveryDetails.phone,
+              email: res.user.email || state.deliveryDetails.email,
+            },
+          }));
+          await get().syncMyOrders();
+          return { ok: true };
+        }
+        return { ok: false, message: res?.message || "Account nahi ban saka." };
+      },
+      loginCustomer: async (identifier, password) => {
+        const res = await apiClient.login(identifier, password);
+        if (res?.status === "success" && res.token && res.user) {
+          set((state) => ({
+            authToken: res.token,
+            customerUser: res.user,
+            deliveryDetails: {
+              ...state.deliveryDetails,
+              customerName: res.user.name || state.deliveryDetails.customerName,
+              phone: res.user.phone || state.deliveryDetails.phone,
+              email: res.user.email || state.deliveryDetails.email,
+            },
+          }));
+          await get().syncMyOrders();
+          return { ok: true };
+        }
+        return { ok: false, message: res?.message || "Login fail ho gaya." };
+      },
+      logoutCustomer: () => {
+        const token = get().authToken;
+        if (token) apiClient.logout(token);
+        set({ authToken: null, customerUser: null, orders: [] });
+      },
 
       adminLogin: (email, pass) => {
         if (
@@ -172,15 +234,25 @@ export const useStore = create<StoreState>()(
             viewMode: "admin",
             isAdminLoginModalOpen: false,
           });
+          // Acquire Sanctum Bearer token in background for protected /admin/* APIs
+          apiClient.login(email.trim(), pass).then((res) => {
+            if (res?.status === "success" && res.token) {
+              set({ adminToken: res.token });
+              get().syncAdminOrders();
+            }
+          });
           return { success: true, message: "Welcome to Capital Pizza Admin Portal!" };
         }
         return { success: false, message: "Invalid email or password. Use admin@capitalpizza.pk / password123" };
       },
 
       adminLogout: () => {
+        const token = get().adminToken;
+        if (token) apiClient.logout(token);
         set({
           isAdminLoggedIn: false,
           adminUser: null,
+          adminToken: null,
           viewMode: "storefront",
         });
       },
@@ -426,27 +498,30 @@ export const useStore = create<StoreState>()(
           myOrderNumbers: Array.from(new Set([newOrder.orderNumber, ...state.myOrderNumbers])),
         }));
 
-        // Sync with Laravel Backend API & bind real MySQL order_number to this device
+        // Sync with Laravel Backend API & bind real MySQL order_number to this device/account
         apiClient
-          .createOrder({
-            order_type: newOrder.orderType,
-            payment_method: newOrder.paymentMethod,
-            customer: {
-              name: newOrder.deliveryDetails.customerName,
-              phone: newOrder.deliveryDetails.phone,
-              email: newOrder.deliveryDetails.email,
-              address: newOrder.deliveryDetails.address,
-              area: newOrder.deliveryDetails.area,
-              latitude: newOrder.deliveryDetails.latitude,
-              longitude: newOrder.deliveryDetails.longitude,
+          .createOrder(
+            {
+              order_type: newOrder.orderType,
+              payment_method: newOrder.paymentMethod,
+              customer: {
+                name: newOrder.deliveryDetails.customerName,
+                phone: newOrder.deliveryDetails.phone,
+                email: newOrder.deliveryDetails.email,
+                address: newOrder.deliveryDetails.address,
+                area: newOrder.deliveryDetails.area,
+                latitude: newOrder.deliveryDetails.latitude,
+                longitude: newOrder.deliveryDetails.longitude,
+              },
+              items: newOrder.items.map((it) => ({
+                product_id: it.productId,
+                quantity: it.quantity,
+                unit_price: it.unitPrice,
+                customization: it.customization,
+              })),
             },
-            items: newOrder.items.map((it) => ({
-              product_id: it.productId,
-              quantity: it.quantity,
-              unit_price: it.unitPrice,
-              customization: it.customization,
-            })),
-          })
+            get().authToken
+          )
           .then((res) => {
             const dbOrder = res?.data;
             if (dbOrder?.order_number) {
@@ -481,7 +556,7 @@ export const useStore = create<StoreState>()(
         // Persist status change to live Laravel API (strip non-numeric prefix if needed)
         const numericId = String(orderId).replace(/^db-/, "");
         if (/^\d+$/.test(numericId)) {
-          apiClient.updateOrderStatus(numericId, status);
+          apiClient.updateOrderStatus(numericId, status, get().adminToken);
         }
 
         const targetOrder = get().orders.find((o) => o.id === orderId);
@@ -554,7 +629,8 @@ export const useStore = create<StoreState>()(
       },
 
       syncAdminOrders: async () => {
-        const ordersRes = await apiClient.getLiveOrders();
+        const token = get().adminToken;
+        const ordersRes = await apiClient.getLiveOrders(token);
         const apiOrders = ordersRes?.data;
         if (Array.isArray(apiOrders)) {
           const mappedOrders: Order[] = apiOrders.map((o: any) => ({
@@ -617,6 +693,71 @@ export const useStore = create<StoreState>()(
       },
 
       syncMyOrders: async () => {
+        const token = get().authToken;
+        if (token) {
+          const accRes = await apiClient.getMyOrders(token);
+          const accOrders = accRes?.data;
+          if (Array.isArray(accOrders)) {
+            const mapped: Order[] = accOrders.map((o: any) => ({
+              id: `db-${o.id}`,
+              orderNumber: o.order_number || `#CP-${o.id}`,
+              items: Array.isArray(o.items)
+                ? o.items.map((it: any, idx: number) => ({
+                    cartItemId: `item-${o.id}-${it.id || idx}`,
+                    product: {
+                      id: it.product?.slug || String(it.product_id || idx),
+                      slug: it.product?.slug || String(it.product_id || idx),
+                      categoryId: "pizzas" as Product["categoryId"],
+                      name: it.product?.name || "Capital Piza Item",
+                      description: it.product?.description || "",
+                      basePrice: Number(it.unit_price) || 0,
+                      image: it.product?.image_url || "/pizza-hero.png",
+                      calories: Number(it.product?.calories) || 750,
+                      isPopular: false,
+                      isChefSpecial: false,
+                      isCustomizable: false,
+                      dietary: (it.product?.dietary || "non-veg") as Product["dietary"],
+                      inStock: true,
+                      preparationTimeMins: 15,
+                    },
+                    quantity: Number(it.quantity) || 1,
+                    unitPrice: Number(it.unit_price) || 0,
+                    totalPrice: Number(it.total_price) || 0,
+                  }))
+                : [],
+              subtotal: Number(o.subtotal) || 0,
+              tax: Number(o.tax) || 0,
+              deliveryFee: Number(o.delivery_fee) || 0,
+              discount: Number(o.discount) || 0,
+              totalAmount: Number(o.total_amount) || 0,
+              status: (o.status || "received") as OrderStatus,
+              orderType: o.order_type || "delivery",
+              deliveryDetails: {
+                customerName: o.customer_name || "Customer",
+                phone: o.customer_phone || "",
+                email: o.customer_email || "",
+                address: o.delivery_address || "",
+                area: o.delivery_area || "",
+                latitude: Number(o.latitude) || 31.2584,
+                longitude: Number(o.longitude) || 72.8837,
+              },
+              paymentMethod: o.payment_method === "card" ? "card" : "cod",
+              isPaid: Boolean(o.is_paid),
+              createdAt: o.created_at || new Date().toISOString(),
+              estimatedDeliveryTime: "25 mins",
+              riderName: o.rider_name || "Muhammad Rizwan",
+              riderPhone: o.rider_phone || "+92 302-7894561",
+            }));
+            set((state) => ({
+              orders: mapped,
+              myOrderNumbers: Array.from(
+                new Set([...mapped.map((m) => m.orderNumber), ...state.myOrderNumbers])
+              ),
+            }));
+            return;
+          }
+        }
+
         const myNums = get().myOrderNumbers;
         if (!myNums.length) return;
         const fetched: Order[] = [];
@@ -784,6 +925,9 @@ export const useStore = create<StoreState>()(
         whatsAppMessages: state.whatsAppMessages,
         isAdminLoggedIn: state.isAdminLoggedIn,
         adminUser: state.adminUser,
+        adminToken: state.adminToken,
+        customerUser: state.customerUser,
+        authToken: state.authToken,
       }),
     }
   )

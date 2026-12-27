@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
@@ -11,6 +12,7 @@ class Order extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'order_number',
         'order_type',
         'status',
@@ -48,5 +50,19 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** Compare two phone numbers by their last 10 digits (handles 03xx / +923xx formats). */
+    public static function phoneMatches(?string $a, ?string $b): bool
+    {
+        $da = substr(preg_replace('/\D/', '', (string) $a), -10);
+        $db = substr(preg_replace('/\D/', '', (string) $b), -10);
+
+        return strlen($da) === 10 && $da === $db;
     }
 }

@@ -20,6 +20,7 @@ import { AdminPortal } from "@/components/admin/AdminPortal";
 import { AdminLoginModal } from "@/components/admin/AdminLoginModal";
 import { ThermalReceiptModal } from "@/components/pos/ThermalReceiptModal";
 import { WhatsAppSimulatorWidget } from "@/components/notifications/WhatsAppSimulatorWidget";
+import { AiAssistantWidget } from "@/components/ai/AiAssistantWidget";
 import { CategoryId } from "@/types";
 import { Flame, Sparkles } from "lucide-react";
 
@@ -180,6 +181,7 @@ export default function HomePage() {
       <CheckoutModal />
       <ThermalReceiptModal />
       <WhatsAppSimulatorWidget />
+      <AiAssistantWidget />
       <AdminLoginModal />
     </div>
   );

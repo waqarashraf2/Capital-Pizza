@@ -12,6 +12,7 @@ import { ComboBuilderModal } from "@/components/deals/ComboBuilderModal";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { CheckoutModal } from "@/components/checkout/CheckoutModal";
 import { AdminLoginModal } from "@/components/admin/AdminLoginModal";
+import { AiAssistantWidget } from "@/components/ai/AiAssistantWidget";
 import { CategoryId } from "@/types";
 import { Flame } from "lucide-react";
 
@@ -89,6 +90,7 @@ export const MenuPageClient: React.FC = () => {
       <CartDrawer />
       <CheckoutModal />
       <AdminLoginModal />
+      <AiAssistantWidget />
     </div>
   );
 };

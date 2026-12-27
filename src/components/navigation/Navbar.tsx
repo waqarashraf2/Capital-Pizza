@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Phone,
   Flame,
+  User,
 } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import { RESTAURANT_INFO } from "@/data/menu";
@@ -29,6 +30,7 @@ export const Navbar: React.FC = () => {
     setDeliveryDetails,
     isAdminLoggedIn,
     setIsAdminLoginModalOpen,
+    customerUser,
   } = useStore();
 
   const [showLocationBox, setShowLocationBox] = useState(false);
@@ -167,6 +169,18 @@ export const Navbar: React.FC = () => {
                 <Bike className="w-3.5 h-3.5" />
                 <span>Track Order</span>
               </Link>
+
+              <Link
+                href="/account"
+                className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all ${
+                  pathname?.startsWith("/account")
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-cream-dark hover:text-cream"
+                }`}
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>{customerUser ? customerUser.name.split(" ")[0] : "Account"}</span>
+              </Link>
             </nav>
 
             {/* Right Actions: Location Pill + 3D Cart CTA */}
@@ -244,7 +258,17 @@ export const Navbar: React.FC = () => {
                   : "bg-surface-light text-cream-dark"
               }`}
             >
-              Track Order
+              Track
+            </Link>
+            <Link
+              href="/account"
+              className={`flex-1 py-1.5 rounded-full font-bold transition ${
+                pathname?.startsWith("/account")
+                  ? "bg-primary text-white shadow-sm"
+                  : "bg-surface-light text-cream-dark"
+              }`}
+            >
+              {customerUser ? customerUser.name.split(" ")[0] : "Account"}
             </Link>
             <Link
               href="/admin"

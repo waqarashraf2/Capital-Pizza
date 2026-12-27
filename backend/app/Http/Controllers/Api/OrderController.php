@@ -29,7 +29,7 @@ class OrderController extends Controller
             'items.*.unit_price' => 'nullable|numeric',
         ]);
 
-        return DB::transaction(function () use ($validated) {
+        return DB::transaction(function () use ($validated, $request) {
             $subtotal = 0;
             $orderItemsData = [];
 
@@ -56,7 +56,10 @@ class OrderController extends Controller
             $totalAmount = $subtotal + $tax + $deliveryFee;
             $orderNumber = '#CC-' . rand(1000, 9999);
 
+            $authUser = $request->user('sanctum');
+
             $order = Order::create([
+                'user_id' => $authUser?->id,
                 'order_number' => $orderNumber,
                 'order_type' => $validated['order_type'],
                 'status' => 'received',
@@ -123,8 +126,37 @@ class OrderController extends Controller
         ]);
     }
 
-    public function kdsOrders(): JsonResponse
+    public function myOrders(Request $request): JsonResponse
     {
+        $user = $request->user();
+        $orders = Order::with('items.product', 'items.customization')
+            ->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+                if (!empty($user->phone)) {
+                    $tail = substr(preg_replace('/\D/', '', $user->phone), -10);
+                    if (strlen($tail) === 10) {
+                        $q->orWhere('customer_phone', 'like', '%' . $tail);
+                    }
+                }
+                if (!empty($user->email)) {
+                    $q->orWhere('customer_email', $user->email);
+                }
+            })
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $orders,
+        ]);
+    }
+
+    public function kdsOrders(Request $request): JsonResponse
+    {
+        if (!$request->user()?->isAdmin()) {
+            return response()->json(['status' => 'error', 'message' => 'Admin access required.'], 403);
+        }
+
         $orders = Order::with('items.product', 'items.customization')
             ->orderBy('created_at', 'desc')
             ->get();
@@ -137,6 +169,10 @@ class OrderController extends Controller
 
     public function updateStatus(Request $request, string $id): JsonResponse
     {
+        if (!$request->user()?->isAdmin()) {
+            return response()->json(['status' => 'error', 'message' => 'Admin access required.'], 403);
+        }
+
         $validated = $request->validate([
             'status' => 'required|in:received,cooking,ready,dispatched,delivered,cancelled',
         ]);
